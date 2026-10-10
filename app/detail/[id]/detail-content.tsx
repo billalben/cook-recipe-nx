@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Clock, Maximize2, X } from "lucide-react";
 import { SaveButton } from "@/components/save-button";
@@ -53,13 +52,11 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
               aria-label="View full-size image"
               className="group absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
             >
-              <Image
+              <img
                 src={banner.url}
                 alt={recipe.label}
-                fill
-                sizes="100vw"
-                className="object-cover"
-                priority
+                fetchPriority="high"
+                className="absolute inset-0 h-full w-full object-cover"
               />
               <span className="absolute right-3 bottom-3 rounded-full bg-black/50 p-2 text-white transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
                 <Maximize2 className="w-4 h-4" />
@@ -77,12 +74,10 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
             className="m-0 h-screen max-h-none w-screen max-w-none border-0 bg-black/90 p-0"
           >
             <div className="relative h-full w-full">
-              <Image
+              <img
                 src={banner.url}
                 alt={recipe.label}
-                fill
-                sizes="100vw"
-                className="object-contain"
+                className="absolute inset-0 h-full w-full object-contain"
               />
               <button
                 type="button"

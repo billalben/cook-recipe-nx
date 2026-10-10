@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import { SaveButton } from "@/components/save-button";
@@ -31,12 +30,10 @@ export function RecipeCard({
         href={`/detail/${recipeId}`}
         className="relative block grow aspect-square min-h-0 overflow-hidden"
       >
-        <Image
+        <img
           src={image}
           alt={title}
-          fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 16vw"
-          className="object-cover transition-transform duration-300 hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 hover:scale-105"
         />
       </Link>
 
