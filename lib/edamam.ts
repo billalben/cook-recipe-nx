@@ -7,8 +7,21 @@ import {
   type Recipe,
 } from "@/lib/schemas";
 
-export const EDAMAM_REVALIDATE = 86400;
-export const EDAMAM_STALE_WHILE_REVALIDATE = 604800;
+/**
+ * Edamam returns recipe images as pre-signed S3 URLs that expire one hour
+ * after the API response is generated (`X-Amz-Expires=3600`). Every cache
+ * layer therefore has to hand out responses well within that hour, or
+ * clients end up rendering broken images:
+ *
+ * - Next.js data cache: entries are refreshed after `EDAMAM_REVALIDATE`, and
+ *   `fetchEdamamJson` refetches if a cached entry is older than
+ *   `MAX_SIGNED_URL_AGE_MS` (covers stale entries served on low traffic).
+ * - CDN: `s-maxage` + `stale-while-revalidate` (30 min) keeps the worst-case
+ *   age of a served URL at ~50 min, leaving time for the browser to load it.
+ */
+export const EDAMAM_REVALIDATE = 1200;
+export const EDAMAM_STALE_WHILE_REVALIDATE = 600;
+const MAX_SIGNED_URL_AGE_MS = 20 * 60 * 1000;
 
 export const EDAMAM_CACHE_HEADERS = {
   "Cache-Control": `public, s-maxage=${EDAMAM_REVALIDATE}, stale-while-revalidate=${EDAMAM_STALE_WHILE_REVALIDATE}`,
@@ -76,13 +89,44 @@ function buildEdamamUrl(queries?: URLSearchParams, id?: string): string {
   return `${base}?${params.toString()}`;
 }
 
+/**
+ * Returns when the first signed image URL in a response was signed, parsed
+ * from its `X-Amz-Date` (format `YYYYMMDDTHHMMSSZ`), or null if none found.
+ */
+function imageSignedAt(raw: unknown): number | null {
+  const match = JSON.stringify(raw).match(
+    /X-Amz-Date=(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/,
+  );
+  if (!match) return null;
+  const [, y, mo, d, h, mi, s] = match.map(Number);
+  return Date.UTC(y, mo - 1, d, h, mi, s);
+}
+
+function hasStaleImageUrls(raw: unknown): boolean {
+  const signedAt = imageSignedAt(raw);
+  return signedAt !== null && Date.now() - signedAt > MAX_SIGNED_URL_AGE_MS;
+}
+
 async function fetchEdamamJson(
   queries?: URLSearchParams,
   id?: string,
 ): Promise<unknown> {
-  const res = await fetch(buildEdamamUrl(queries, id), {
+  const url = buildEdamamUrl(queries, id);
+  const cached = await requestEdamamJson(url, {
     next: { revalidate: EDAMAM_REVALIDATE, tags: ["edamam"] },
   });
+
+  // A cached entry can outlive the signed image URLs inside it; bypass the
+  // cache once so the client never receives already-expired image links.
+  if (!hasStaleImageUrls(cached)) return cached;
+  return requestEdamamJson(url, { cache: "no-store" });
+}
+
+async function requestEdamamJson(
+  url: string,
+  init: RequestInit,
+): Promise<unknown> {
+  const res = await fetch(url, init);
 
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as EdamamErrorBody | null;

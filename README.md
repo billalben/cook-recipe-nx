@@ -1,30 +1,150 @@
-# Cook.io
+<div align="center">
 
-A recipe discovery web app built with the Next.js App Router, React, and TypeScript, powered by the [Edamam Recipe API](https://developer.edamam.com/edamam-recipe-api).
+# 🍳 Cook.io
 
-**[Live Demo](https://cook.billalbenz.com)** · **[Repository](https://github.com/billalben/cook.io-recipe-next)**
+**Find your next meal in seconds.** Search thousands of real recipes, filter them by diet, cuisine, calories, or cooking time, and save the ones you love.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+
+**[Live Demo](https://cook.billalbenz.com)** · **[Repository](https://github.com/billalben/cook.io-recipe-next)** · **[Run it locally](#getting-started)**
+
+![Cook.io home page](docs/screenshots/home.jpg)
+
+</div>
 
 ---
 
-## Overview
+## What is Cook.io?
 
-Cook.io lets users search and browse thousands of recipes by meal type, cuisine, diet, health preference, cooking time, calorie range, and ingredient count. It is a server-rendered, fully responsive application with saved recipes, dark mode, infinite scrolling, and a small set of dependency-free UI primitives.
+Cook.io is a recipe discovery website. You type what you feel like eating — _"chicken"_, _"pasta"_, _"vegan breakfast"_ — and it shows you matching recipes with photos, cooking time, calories, and the full ingredient list. If you have dietary needs, you can narrow results down to things like **gluten-free**, **keto**, **low-sodium**, or a specific cuisine. Recipes you like can be bookmarked and found later on the **Saved** page.
 
-The Edamam credentials live exclusively on the server. Every browser request is routed through internal API route handlers, so the upstream API key is never shipped to the client — one of several deliberate engineering decisions covered in [Technical Highlights](#technical-highlights).
+It works on phones, tablets, and desktops, and has both a light and a dark theme.
 
-## Key Features
+The recipe data comes from the [Edamam Recipe API](https://developer.edamam.com/edamam-recipe-api), which indexes recipes from thousands of food sites (BBC Good Food, Serious Eats, and many more). Cook.io doesn't host recipes itself — it gives you a fast, clean way to search and browse them, and links back to the original source.
 
-- **Search** — full-text recipe search from the home hero or the filter sidebar.
-- **Meal-type tabs** — breakfast, lunch, dinner, snack, and teatime tabs with per-tab lazy loading and client-side caching.
-- **Cuisine carousels** — horizontally scrollable Asian and French recipe sections with drag/swipe support and arrow navigation.
-- **Health-preference browsing** — quick links for 40+ health tags (vegan, gluten-free, keto-friendly, etc.).
-- **Faceted filtering** — sidebar filters for cooking time, ingredient count, and calories (single-select) plus diet, health, meal type, dish type, and cuisine (multi-select), all reflected in the URL.
-- **Infinite scroll** — paginated results loaded via `IntersectionObserver`, with deduplication and inline retry on failure.
-- **Recipe detail pages** — server-rendered details with ingredient list, nutrition/time stats, tag links, and per-recipe OpenGraph metadata.
-- **Saved recipes** — bookmark recipes to a dedicated page; state is persisted in `localStorage` and synchronised across components.
-- **Light / dark theme** — toggle with system-preference detection and session persistence.
-- **Responsive layout** — desktop header with a mobile bottom navigation bar and an off-canvas mobile filter drawer.
-- **Resilient UX** — skeleton loading states, empty states, dedicated 404 pages, and friendly handling of API rate limits.
+## Screenshots
+
+| Home (light)                                         | Home (dark)                                              |
+| ---------------------------------------------------- | -------------------------------------------------------- |
+| ![Home page, light theme](docs/screenshots/home.jpg) | ![Home page, dark theme](docs/screenshots/home-dark.jpg) |
+
+| Search & filters                                                   | Recipe details                                                                    |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| ![Recipe search with filter sidebar](docs/screenshots/recipes.jpg) | ![Recipe detail page with ingredients and nutrition](docs/screenshots/detail.jpg) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile.jpg" alt="Mobile home page with bottom navigation" width="260" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-dark.jpg" alt="Mobile recipe detail page, dark theme" width="260" />
+  <br />
+  <em>Mobile layout with bottom navigation</em>
+</p>
+
+## Features
+
+- **Search** — full-text recipe search from the home page or the filter sidebar.
+- **Meal-type tabs** — browse breakfast, lunch, dinner, snack, and teatime ideas.
+- **Cuisine carousels** — swipeable Asian and French recipe sections.
+- **Health-preference shortcuts** — one-click links for 40+ tags (vegan, gluten-free, keto-friendly, …).
+- **Detailed filtering** — cooking time, number of ingredients, calories, diet, health, meal type, dish type, and cuisine. Filters live in the URL, so any search can be bookmarked or shared.
+- **Infinite scroll** — more results load automatically as you scroll.
+- **Recipe pages** — ingredients, calories, cooking time, tags, and a link to the original recipe.
+- **Saved recipes** — bookmark any recipe; saved items stay in your browser between visits (no account needed).
+- **Light / dark theme** — follows your system setting, with a manual toggle.
+- **Mobile friendly** — bottom navigation bar and a slide-out filter drawer on small screens.
+- **Graceful errors** — loading skeletons, empty states, 404 pages, and friendly messages when the API is busy.
+
+## Getting Started
+
+Follow these steps to run Cook.io on your own computer. It takes about 5 minutes.
+
+### 1. Install the prerequisites
+
+- [Node.js](https://nodejs.org) **20 or later** — check with `node -v`
+- [pnpm](https://pnpm.io) — the easiest way to get it is `corepack enable` (ships with Node), or `npm install -g pnpm`
+- [Git](https://git-scm.com)
+
+### 2. Get free Edamam API keys
+
+Cook.io needs Edamam credentials to fetch recipes.
+
+1. Create a free account on the [Edamam Developer Portal](https://developer.edamam.com/).
+2. Go to **Dashboard → Applications → Create a new application** and choose **Recipe Search API**.
+3. Copy the **Application ID** and **Application Key** — you'll need them in step 4.
+
+### 3. Clone and install
+
+```bash
+git clone https://github.com/billalben/cook.io-recipe-next.git
+cd cook.io-recipe-next
+pnpm install
+```
+
+### 4. Add your credentials
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and replace the placeholder values with your keys:
+
+```env
+EDAMAM_APP_ID=your_application_id
+EDAMAM_APP_KEY=your_application_key
+EDAMAM_BASE_URL=https://api.edamam.com/api/recipes/v2
+```
+
+### 5. Start the app
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser. 🎉
+
+### Running a production build
+
+```bash
+pnpm build
+pnpm start
+```
+
+### Troubleshooting
+
+| Problem                                                 | Fix                                                                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Invalid server environment: EDAMAM_APP_ID is required` | The `.env` file is missing or the keys are empty. Make sure `.env` is in the project root and restart `pnpm dev`. |
+| "Too many requests" message in the app                  | The free Edamam plan has a per-minute request limit. Wait a minute and try again.                                 |
+| Port 3000 is already in use                             | Run on another port: `pnpm dev --port 3100`.                                                                      |
+
+## Environment Variables
+
+| Variable               | Required | Description                                                                                                           |
+| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `EDAMAM_APP_ID`        | Yes      | Your Edamam application ID                                                                                            |
+| `EDAMAM_APP_KEY`       | Yes      | Your Edamam application key                                                                                           |
+| `EDAMAM_BASE_URL`      | No       | Edamam Recipe API base URL. Defaults to `https://api.edamam.com/api/recipes/v2`                                       |
+| `NEXT_PUBLIC_SITE_URL` | No       | Public URL of your deployment, used for SEO metadata, the sitemap, and social previews. Defaults to the live demo URL |
+
+All Edamam variables are read **only on the server** — they are never sent to the browser.
+
+## Available Scripts
+
+| Command             | Description                                 |
+| ------------------- | ------------------------------------------- |
+| `pnpm dev`          | Start the development server                |
+| `pnpm build`        | Create a production build                   |
+| `pnpm start`        | Run the production build                    |
+| `pnpm lint`         | Run ESLint                                  |
+| `pnpm lint:fix`     | Run ESLint with auto-fix                    |
+| `pnpm typecheck`    | Generate route types and run `tsc --noEmit` |
+| `pnpm format`       | Format the codebase with Prettier           |
+| `pnpm format:check` | Check formatting (for CI)                   |
 
 ## Tech Stack
 
@@ -38,14 +158,14 @@ The Edamam credentials live exclusively on the server. Every browser request is 
 | Icons      | [lucide-react](https://lucide.dev)                                               |
 | Tooling    | ESLint 9 (flat config), Prettier, pnpm                                           |
 
-## Architecture
+## How It Works
 
 ```
 Browser ──▶ /api/recipes[/:id]  ──▶  lib/edamam.ts  ──▶  Edamam Recipe API
              (Route Handlers)          (fetch + Zod)      (credentials server-side)
 ```
 
-The client never talks to Edamam directly. Next.js Route Handlers under `app/api/recipes` proxy requests, attach the API credentials, validate upstream responses, and return sanitised JSON. Pagination links returned by Edamam are rewritten into internal `/api/recipes` URLs, so `app_id` / `app_key` never leak into the browser.
+The browser never talks to Edamam directly. Next.js Route Handlers under `app/api/recipes` proxy every request, attach the API credentials, validate the upstream response, and return cleaned-up JSON. Pagination links returned by Edamam are rewritten into internal `/api/recipes` URLs, so `app_id` / `app_key` never leak into the browser.
 
 ## Project Structure
 
@@ -74,54 +194,9 @@ lib/
   schemas.ts                    # Zod schemas and inferred types
   notify.ts                     # Snackbar notification bus
   types.ts / utils.ts / site.ts # Shared types and helpers
+docs/
+  screenshots/                  # Images used in this README
 ```
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org) 20 or later
-- [pnpm](https://pnpm.io)
-
-### Setup
-
-```bash
-git clone https://github.com/billalben/cook.io-recipe-next.git
-cd cook.io-recipe-next
-pnpm install
-cp .env.example .env
-```
-
-Add your Edamam credentials to `.env` (see below), then start the dev server:
-
-```bash
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Environment Variables
-
-Create a `.env` file in the project root. Free credentials are available from the [Edamam Developer Portal](https://developer.edamam.com/).
-
-| Variable          | Description                                                              |
-| ----------------- | ------------------------------------------------------------------------ |
-| `EDAMAM_APP_ID`   | Your Edamam application ID                                               |
-| `EDAMAM_APP_KEY`  | Your Edamam application key                                              |
-| `EDAMAM_BASE_URL` | Edamam Recipe API base URL, e.g. `https://api.edamam.com/api/recipes/v2` |
-
-## Available Scripts
-
-| Command             | Description                                 |
-| ------------------- | ------------------------------------------- |
-| `pnpm dev`          | Start the development server                |
-| `pnpm build`        | Create a production build                   |
-| `pnpm start`        | Run the production build                    |
-| `pnpm lint`         | Run ESLint                                  |
-| `pnpm lint:fix`     | Run ESLint with auto-fix                    |
-| `pnpm typecheck`    | Generate route types and run `tsc --noEmit` |
-| `pnpm format`       | Format the codebase with Prettier           |
-| `pnpm format:check` | Check formatting (for CI)                   |
 
 ## Technical Highlights
 
@@ -133,7 +208,7 @@ Create a `.env` file in the project root. Free credentials are available from th
 - **Zero-dependency UI primitives** — the carousel (drag, swipe, arrow step, resize-aware), accordion, and snackbar are custom-built, keeping the dependency footprint minimal.
 - **Strict typing throughout** — TypeScript strict mode with no `any`, API response types inferred from the Zod schemas.
 
-## Future Improvements
+## Roadmap
 
 - Automated testing (unit and end-to-end) for the API proxy and critical user flows.
 - User accounts with server-side persistence for saved recipes.
