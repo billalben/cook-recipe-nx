@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useId,
+  useTransition,
   type FormEvent,
   type MouseEvent,
 } from "react";
@@ -26,7 +27,8 @@ interface FilterBarInnerProps {
 }
 
 interface FilterPanelBodyProps {
-  headingId: string;
+  /** Only the dialog copy needs an id (for aria-labelledby). */
+  headingId?: string;
   searchValue: string;
   onSearchChange: (value: string) => void;
   onSearchSubmit: (e: FormEvent) => void;
@@ -35,13 +37,17 @@ interface FilterPanelBodyProps {
   expandedSections: Set<string>;
   onToggleSection: (sectionKey: string) => void;
   activeCount: number;
+  canApply: boolean;
+  isPending: boolean;
   onClear: () => void;
   onApply: () => void;
   onClose?: () => void;
 }
 
-function parseCheckedValues(params: URLSearchParams): Record<string, string[]> {
-  const values: Record<string, string[]> = {};
+type CheckedValues = Record<string, string[]>;
+
+function parseCheckedValues(params: URLSearchParams): CheckedValues {
+  const values: CheckedValues = {};
   for (const [key, value] of params.entries()) {
     const canonical = normalizeFilterValue(key, value);
     if (!canonical) continue;
@@ -51,6 +57,19 @@ function parseCheckedValues(params: URLSearchParams): Record<string, string[]> {
     values[key] = [...(current ?? []), canonical];
   }
   return values;
+}
+
+/** Canonical query string for a filter selection (stable order). */
+function serializeFilters(search: string, checked: CheckedValues): string {
+  const params = new URLSearchParams();
+  const query = search.trim().replace(/\s+/g, " ");
+  if (query) params.set("q", query);
+  for (const section of FILTER_DATA) {
+    for (const value of [...(checked[section.key] ?? [])].sort()) {
+      params.append(section.key, value);
+    }
+  }
+  return params.toString();
 }
 
 function FilterPanelBody({
@@ -63,10 +82,17 @@ function FilterPanelBody({
   expandedSections,
   onToggleSection,
   activeCount,
+  canApply,
+  isPending,
   onClear,
   onApply,
   onClose,
 }: FilterPanelBodyProps) {
+  // The sidebar and the mobile dialog render this panel twice. Radio inputs
+  // outside a <form> are grouped by `name` across the whole document, so each
+  // copy needs its own names or they steal each other's checked state.
+  const groupId = useId();
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b border-outline p-4">
@@ -105,6 +131,7 @@ function FilterPanelBody({
             key={section.key}
             label={section.label}
             expanded={expandedSections.has(section.key)}
+            selectedCount={checkedValues[section.key]?.length ?? 0}
             onToggle={() => onToggleSection(section.key)}
           >
             <div className="space-y-1.5">
@@ -121,7 +148,7 @@ function FilterPanelBody({
                   >
                     <input
                       type={section.type}
-                      name={section.key}
+                      name={`${groupId}-${section.key}`}
                       value={opt.value}
                       checked={checked}
                       onChange={() =>
@@ -146,17 +173,20 @@ function FilterPanelBody({
         <button
           type="button"
           onClick={onClear}
-          className="flex-1 rounded-full border border-outline py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant"
+          disabled={isPending}
+          className="flex-1 rounded-full border border-outline py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant disabled:cursor-not-allowed disabled:opacity-50"
         >
           Clear
         </button>
         <button
           type="button"
           onClick={onApply}
-          className="flex-1 rounded-full bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90"
+          disabled={!canApply}
+          aria-busy={isPending}
+          className="flex-1 rounded-full bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
         >
-          Apply
-          {activeCount > 0 && (
+          {isPending ? "Applying…" : "Apply"}
+          {!isPending && activeCount > 0 && (
             <span className="ml-1.5 text-xs">({activeCount})</span>
           )}
         </button>
@@ -171,13 +201,24 @@ export function FilterBarInner({
   onToggleSection,
 }: FilterBarInnerProps) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(
     initialSearchParams.get("q") ?? "",
   );
-  const [checkedValues, setCheckedValues] = useState<Record<string, string[]>>(
-    () => parseCheckedValues(initialSearchParams),
+  const [checkedValues, setCheckedValues] = useState<CheckedValues>(() =>
+    parseCheckedValues(initialSearchParams),
   );
+  // This component is keyed by the URL, so the initial props are the
+  // currently applied filters.
+  const [appliedQuery] = useState(() =>
+    serializeFilters(
+      initialSearchParams.get("q") ?? "",
+      parseCheckedValues(initialSearchParams),
+    ),
+  );
+  const draftQuery = serializeFilters(searchValue, checkedValues);
+  const canApply = !isPending && draftQuery !== appliedQuery;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingId = useId();
 
@@ -200,24 +241,26 @@ export function FilterBarInner({
     [checkedValues],
   );
 
+  const navigate = useCallback(
+    (query: string) => {
+      startTransition(() => {
+        router.push(query ? `/recipes?${query}` : "/recipes");
+      });
+    },
+    [router],
+  );
+
   const handleApply = useCallback(() => {
-    const params = new URLSearchParams();
-    if (searchValue.trim()) params.set("q", searchValue.trim());
-    for (const [key, values] of Object.entries(checkedValues)) {
-      for (const val of values) {
-        params.append(key, val);
-      }
-    }
-    const qs = params.toString();
-    router.push(qs ? `/recipes?${qs}` : "/recipes");
+    if (!canApply) return;
+    navigate(draftQuery);
     setIsOpen(false);
-  }, [checkedValues, searchValue, router]);
+  }, [canApply, draftQuery, navigate]);
 
   const handleClear = useCallback(() => {
     setSearchValue("");
     setCheckedValues({});
-    router.push("/recipes");
-  }, [router]);
+    navigate("");
+  }, [navigate]);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -245,7 +288,6 @@ export function FilterBarInner({
   };
 
   const panelProps = {
-    headingId,
     searchValue,
     onSearchChange: setSearchValue,
     onSearchSubmit: handleSearchSubmit,
@@ -254,6 +296,8 @@ export function FilterBarInner({
     expandedSections,
     onToggleSection,
     activeCount,
+    canApply,
+    isPending,
     onClear: handleClear,
     onApply: handleApply,
   };
@@ -287,7 +331,11 @@ export function FilterBarInner({
         onClick={handleBackdropClick}
         className="m-0 ml-auto h-full max-h-none w-[min(100%,400px)] max-w-none flex-col border-y-0 border-r-0 border-l border-outline bg-surface p-0 open:flex md:hidden"
       >
-        <FilterPanelBody {...panelProps} onClose={() => setIsOpen(false)} />
+        <FilterPanelBody
+          {...panelProps}
+          headingId={headingId}
+          onClose={() => setIsOpen(false)}
+        />
       </dialog>
     </>
   );

@@ -6,6 +6,8 @@ import { ChevronDown } from "lucide-react";
 interface AccordionProps {
   label: string;
   children: ReactNode;
+  /** Shows a badge so users can see a collapsed section has selections. */
+  selectedCount?: number;
   expanded?: boolean;
   defaultExpanded?: boolean;
   onToggle?: (expanded: boolean) => void;
@@ -14,6 +16,7 @@ interface AccordionProps {
 export function Accordion({
   label,
   children,
+  selectedCount = 0,
   expanded,
   defaultExpanded = false,
   onToggle,
@@ -41,7 +44,15 @@ export function Accordion({
         aria-controls={panelId}
         className="flex w-full items-center justify-between py-3 text-sm font-medium text-on-surface transition-colors hover:text-primary"
       >
-        {label}
+        <span className="flex items-center gap-2">
+          {label}
+          {selectedCount > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-on-primary">
+              {selectedCount}
+              <span className="sr-only"> selected</span>
+            </span>
+          )}
+        </span>
         <ChevronDown
           className={`h-4 w-4 transition-transform duration-200 ${
             isExpanded ? "rotate-180" : ""
