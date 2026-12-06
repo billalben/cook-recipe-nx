@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { PREFERENCE_TAGS, getFilterLabel } from "@/lib/filter-data";
+import {
+  PREFERENCE_TAGS,
+  getFilterLabel,
+} from "@/features/filters/filter-data";
 
 export function HealthTags() {
   return (

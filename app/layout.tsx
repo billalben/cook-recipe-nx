@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Header } from "@/components/header";
-import { Snackbar } from "@/components/snackbar";
+import { ThemeProvider } from "@/components/layout/theme-provider";
+import { Header } from "@/components/layout/header";
+import { Snackbar } from "@/components/ui/snackbar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 

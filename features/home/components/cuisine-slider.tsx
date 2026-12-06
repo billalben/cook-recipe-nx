@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RecipeCard } from "@/components/recipe-card";
+import { RecipeCard } from "@/features/recipes/components/recipe-card";
 import { toCardRecipe } from "@/lib/utils";
-import { SkeletonCard } from "@/components/skeleton-card";
-import { ErrorState } from "@/components/error-state";
-import { Carousel } from "@/components/carousel";
+import { SkeletonCard } from "@/features/recipes/components/skeleton-card";
+import { ErrorState } from "@/components/ui/error-state";
+import { Carousel } from "@/components/ui/carousel";
 import { ChevronRight } from "lucide-react";
-import { fetchRecipeCards, getErrorMessage } from "@/lib/api-client";
+import {
+  fetchRecipeCards,
+  getErrorMessage,
+} from "@/features/recipes/api-client";
 import type { EdamamResponse } from "@/lib/types";
 
 const CUISINES = [

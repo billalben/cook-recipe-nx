@@ -5,7 +5,7 @@ import {
   fetchEdamamList,
   rewriteNextLink,
 } from "@/lib/edamam";
-import { sanitizeApiSearchParams } from "@/lib/filter-validation";
+import { sanitizeApiSearchParams } from "@/features/filters/filter-validation";
 
 export async function GET(request: NextRequest) {
   const params = sanitizeApiSearchParams(request.nextUrl.searchParams);

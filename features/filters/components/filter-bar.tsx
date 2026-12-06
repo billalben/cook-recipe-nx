@@ -2,8 +2,8 @@
 
 import { Suspense, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { FILTER_DATA } from "@/lib/filter-data";
-import { FilterBarInner } from "./filter-bar-inner";
+import { FILTER_DATA } from "@/features/filters/filter-data";
+import { FilterBarInner } from "@/features/filters/components/filter-bar-inner";
 
 export function FilterBar() {
   return (

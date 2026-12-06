@@ -6,9 +6,9 @@ import {
   fetchEdamamDetail,
   friendlyErrorMessage,
 } from "@/lib/edamam";
-import { isValidRecipeId } from "@/lib/filter-validation";
+import { isValidRecipeId } from "@/features/filters/filter-validation";
 import { getBestImage } from "@/lib/utils";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { DetailContent } from "./detail-content";
 import type { Recipe } from "@/lib/types";
 

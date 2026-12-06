@@ -6,7 +6,7 @@ import {
   getServerSavedRecipes,
   isRecipeSaved,
   subscribeSavedRecipes,
-} from "@/lib/saved-recipes";
+} from "@/features/saved/store";
 
 const subscribeNoop = () => () => {};
 

@@ -2,24 +2,27 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { RecipeCard } from "@/components/recipe-card";
+import { RecipeCard } from "@/features/recipes/components/recipe-card";
 import { toCardRecipe } from "@/lib/utils";
-import { ErrorState } from "@/components/error-state";
-import { FilterBar } from "@/components/filter-bar";
-import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import { ErrorState } from "@/components/ui/error-state";
+import { FilterBar } from "@/features/filters/components/filter-bar";
+import { useInfiniteScroll } from "@/features/recipes/hooks/use-infinite-scroll";
 import {
   fetchRecipeCards,
   fetchRecipePage,
   getErrorMessage,
   isAbortError,
-} from "@/lib/api-client";
+} from "@/features/recipes/api-client";
 import {
   defaultFilterParams,
   hasActiveFilter,
   sanitizeRecipeSearchParams,
-} from "@/lib/filter-validation";
+} from "@/features/filters/filter-validation";
 import type { Hit } from "@/lib/types";
-import { RecipeGrid, SkeletonGrid } from "@/components/recipe-grid";
+import {
+  RecipeGrid,
+  SkeletonGrid,
+} from "@/features/recipes/components/recipe-grid";
 
 export function RecipesPageContent() {
   const searchParams = useSearchParams();

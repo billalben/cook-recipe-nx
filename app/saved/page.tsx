@@ -1,8 +1,11 @@
 "use client";
 
-import { useSavedRecipes } from "@/hooks/use-saved-recipes";
-import { RecipeCard } from "@/components/recipe-card";
-import { RecipeGrid, SkeletonGrid } from "@/components/recipe-grid";
+import { useSavedRecipes } from "@/features/saved/hooks/use-saved-recipes";
+import { RecipeCard } from "@/features/recipes/components/recipe-card";
+import {
+  RecipeGrid,
+  SkeletonGrid,
+} from "@/features/recipes/components/recipe-grid";
 
 export default function SavedRecipesPage() {
   const { savedRecipes, loading } = useSavedRecipes();

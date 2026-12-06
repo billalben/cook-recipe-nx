@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/layout/theme-provider";
 import { Moon, Sun, UtensilsCrossed, Search, Bookmark } from "lucide-react";
 
 const desktopLinks = [

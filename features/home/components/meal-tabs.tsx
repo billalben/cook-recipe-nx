@@ -3,18 +3,21 @@
 import { useState, useCallback, useEffect, useId } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { RecipeCard } from "@/components/recipe-card";
+import { RecipeCard } from "@/features/recipes/components/recipe-card";
 import { toCardRecipe } from "@/lib/utils";
-import { ErrorState } from "@/components/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import {
   fetchRecipeCards,
   getErrorMessage,
   isAbortError,
-} from "@/lib/api-client";
+} from "@/features/recipes/api-client";
 import type { Hit } from "@/lib/types";
-import { normalizeMealType } from "@/lib/filter-validation";
-import { MEAL_TYPES, type MealType } from "@/lib/filter-data";
-import { RecipeGrid, SkeletonGrid } from "@/components/recipe-grid";
+import { normalizeMealType } from "@/features/filters/filter-validation";
+import { MEAL_TYPES, type MealType } from "@/features/filters/filter-data";
+import {
+  RecipeGrid,
+  SkeletonGrid,
+} from "@/features/recipes/components/recipe-grid";
 
 const DEFAULT_MEAL_TYPE: MealType = "breakfast";
 const MEAL_PARAM = "mealType";

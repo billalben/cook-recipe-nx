@@ -12,12 +12,12 @@ import {
 } from "react";
 import { useRouter, type ReadonlyURLSearchParams } from "next/navigation";
 import { Search, X, Filter } from "lucide-react";
-import { Accordion } from "@/components/accordion";
-import { FILTER_DATA } from "@/lib/filter-data";
+import { Accordion } from "@/components/ui/accordion";
+import { FILTER_DATA } from "@/features/filters/filter-data";
 import {
   isRadioFilterKey,
   normalizeFilterValue,
-} from "@/lib/filter-validation";
+} from "@/features/filters/filter-validation";
 
 interface FilterBarInnerProps {
   initialSearchParams: ReadonlyURLSearchParams;

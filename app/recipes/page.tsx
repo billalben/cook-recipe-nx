@@ -5,9 +5,9 @@ import {
   defaultFilterParams,
   hasActiveFilter,
   sanitizeRecipeSearchParams,
-} from "@/lib/filter-validation";
+} from "@/features/filters/filter-validation";
 import { RecipesPageContent } from "./recipes-content";
-import { SkeletonGrid } from "@/components/recipe-grid";
+import { SkeletonGrid } from "@/features/recipes/components/recipe-grid";
 
 export const metadata: Metadata = {
   title: "Recipes — Cook.io",

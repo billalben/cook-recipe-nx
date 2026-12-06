@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { HeroSearch } from "@/components/hero-search";
-import { MealTabs } from "@/components/meal-tabs";
-import { CuisineSliders } from "@/components/cuisine-slider";
-import { HealthTags } from "@/components/health-tags";
-import { Footer } from "@/components/footer";
-import { SkeletonGrid } from "@/components/recipe-grid";
+import { HeroSearch } from "@/features/home/components/hero-search";
+import { MealTabs } from "@/features/home/components/meal-tabs";
+import { CuisineSliders } from "@/features/home/components/cuisine-slider";
+import { HealthTags } from "@/features/home/components/health-tags";
+import { Footer } from "@/components/layout/footer";
+import { SkeletonGrid } from "@/features/recipes/components/recipe-grid";
 
 export default function HomePage() {
   return (

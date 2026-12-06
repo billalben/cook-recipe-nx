@@ -4,7 +4,7 @@ import {
   FILTER_KEYS,
   MEAL_TYPE_VALUES,
   type MealType,
-} from "@/lib/filter-data";
+} from "@/features/filters/filter-data";
 
 const ALLOWED_VALUES = new Map<string, Set<string>>(
   FILTER_DATA.map((section) => [

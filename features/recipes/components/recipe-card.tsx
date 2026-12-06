@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
-import { SaveButton } from "@/components/save-button";
+import { SaveButton } from "@/features/saved/components/save-button";
 import { getTime } from "@/lib/utils";
 import type { CardRecipe } from "@/lib/types";
 

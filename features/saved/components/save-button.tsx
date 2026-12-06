@@ -1,9 +1,9 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
-import { useIsRecipeSaved } from "@/hooks/use-saved-recipes";
+import { useIsRecipeSaved } from "@/features/saved/hooks/use-saved-recipes";
 import { showSnackbar } from "@/lib/notify";
-import { removeRecipe, saveRecipe } from "@/lib/saved-recipes";
+import { removeRecipe, saveRecipe } from "@/features/saved/store";
 import type { CardRecipe } from "@/lib/types";
 
 interface SaveButtonProps {

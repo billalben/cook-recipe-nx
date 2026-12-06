@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock, Maximize2, X } from "lucide-react";
-import { SaveButton } from "@/components/save-button";
+import { SaveButton } from "@/features/saved/components/save-button";
 import { getBestImage, getTime, toCardRecipe } from "@/lib/utils";
 import type { Recipe } from "@/lib/types";
 

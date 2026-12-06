@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SkeletonCard } from "@/components/skeleton-card";
+import { SkeletonCard } from "@/features/recipes/components/skeleton-card";
 
 /**
  * `default`: results pages with a filter sidebar (max 4 columns).
