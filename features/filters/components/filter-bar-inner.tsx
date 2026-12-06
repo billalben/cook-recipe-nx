@@ -38,6 +38,7 @@ interface FilterPanelBodyProps {
   onToggleSection: (sectionKey: string) => void;
   activeCount: number;
   canApply: boolean;
+  canClear: boolean;
   isPending: boolean;
   onClear: () => void;
   onApply: () => void;
@@ -83,6 +84,7 @@ function FilterPanelBody({
   onToggleSection,
   activeCount,
   canApply,
+  canClear,
   isPending,
   onClear,
   onApply,
@@ -173,7 +175,7 @@ function FilterPanelBody({
         <button
           type="button"
           onClick={onClear}
-          disabled={isPending}
+          disabled={!canClear}
           className="flex-1 rounded-full border border-outline py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant disabled:cursor-not-allowed disabled:opacity-50"
         >
           Clear
@@ -219,6 +221,7 @@ export function FilterBarInner({
   );
   const draftQuery = serializeFilters(searchValue, checkedValues);
   const canApply = !isPending && draftQuery !== appliedQuery;
+  const canClear = !isPending && (draftQuery !== "" || appliedQuery !== "");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingId = useId();
 
@@ -259,8 +262,13 @@ export function FilterBarInner({
   const handleClear = useCallback(() => {
     setSearchValue("");
     setCheckedValues({});
-    navigate("");
-  }, [navigate]);
+    // Only navigate if filters are actually applied; otherwise just reset
+    // the unsaved selection.
+    if (appliedQuery !== "") {
+      navigate("");
+      setIsOpen(false);
+    }
+  }, [appliedQuery, navigate]);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -297,6 +305,7 @@ export function FilterBarInner({
     onToggleSection,
     activeCount,
     canApply,
+    canClear,
     isPending,
     onClear: handleClear,
     onApply: handleApply,

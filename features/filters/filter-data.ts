@@ -25,7 +25,7 @@ export const MEAL_TYPE_VALUES: readonly MealType[] = MEAL_TYPES.map(
   (meal) => meal.value,
 );
 
-/** Meal types requested when `/recipes` is opened without any filter. */
+/** Meal types queried behind the scenes when no filter is selected. */
 export const DEFAULT_MEAL_TYPES = MEAL_TYPE_VALUES;
 
 export const FILTER_DATA = [

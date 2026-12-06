@@ -1,11 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import {
-  defaultFilterParams,
-  hasActiveFilter,
-  sanitizeRecipeSearchParams,
-} from "@/features/filters/filter-validation";
+import { sanitizeRecipeSearchParams } from "@/features/filters/filter-validation";
 import { RecipesPageContent } from "./recipes-content";
 import { SkeletonGrid } from "@/features/recipes/components/recipe-grid";
 
@@ -18,11 +14,9 @@ export const metadata: Metadata = {
   },
 };
 
-interface RecipesPageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-export default async function RecipesPage({ searchParams }: RecipesPageProps) {
+export default async function RecipesPage({
+  searchParams,
+}: PageProps<"/recipes">) {
   const raw = await searchParams;
 
   const input = new URLSearchParams();
@@ -37,10 +31,12 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
 
   const { params: sanitized, changed } = sanitizeRecipeSearchParams(input);
 
-  if (!hasActiveFilter(sanitized)) {
-    redirect(`/recipes?${defaultFilterParams().toString()}`);
+  // Canonicalize invalid or duplicate params. With no filters the URL stays
+  // `/recipes`; the grid then queries all meal types behind the scenes.
+  if (changed) {
+    const query = sanitized.toString();
+    redirect(query ? `/recipes?${query}` : "/recipes");
   }
-  if (changed) redirect(`/recipes?${sanitized.toString()}`);
 
   return (
     <Suspense fallback={<RecipesSkeleton />}>

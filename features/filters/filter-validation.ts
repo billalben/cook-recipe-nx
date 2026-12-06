@@ -157,7 +157,10 @@ export function hasActiveFilter(params: URLSearchParams): boolean {
   return FILTER_KEYS.some((key) => params.has(key));
 }
 
-/** Filters applied when `/recipes` is opened without any. */
+/**
+ * Query sent to the API when the user has no filters selected (Edamam needs
+ * at least one). Never written to the URL or shown as selected in the UI.
+ */
 export function defaultFilterParams(): URLSearchParams {
   const params = new URLSearchParams();
   for (const mealType of DEFAULT_MEAL_TYPES)
