@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import { Bookmark } from "lucide-react";
+import { fetchRecipeById } from "@/lib/api-client";
 import { extractRecipeId } from "@/lib/utils";
 import type { CardRecipe } from "@/lib/types";
 
@@ -57,25 +58,17 @@ export function SaveButton({ recipeId }: SaveButtonProps) {
     }
 
     try {
-      const res = await fetch(`/api/recipes/${recipeId}?type=public`);
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        throw new Error(body?.error || "Failed to save recipe");
-      }
-      const data = await res.json();
-      const recipe = data.recipe;
-      if (recipe) {
-        const cardRecipe: CardRecipe = {
-          id: extractRecipeId(recipe.uri),
-          title: recipe.label,
-          image: recipe.image,
-          cookingTime: recipe.totalTime,
-        };
-        storeRecipe(recipeId, cardRecipe);
-        window.dispatchEvent(
-          new CustomEvent("snackbar", { detail: "Added to Recipe book" }),
-        );
-      }
+      const recipe = await fetchRecipeById(recipeId);
+      const cardRecipe: CardRecipe = {
+        id: extractRecipeId(recipe.uri),
+        title: recipe.label,
+        image: recipe.image,
+        cookingTime: recipe.totalTime,
+      };
+      storeRecipe(recipeId, cardRecipe);
+      window.dispatchEvent(
+        new CustomEvent("snackbar", { detail: "Added to Recipe book" }),
+      );
     } catch (err) {
       window.dispatchEvent(
         new CustomEvent("snackbar", {

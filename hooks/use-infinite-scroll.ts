@@ -1,48 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
-export function useInfiniteScroll(
-  loadMore: () => void,
-  hasMore: boolean,
-  loading: boolean,
-) {
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
+interface UseInfiniteScrollOptions {
+  /** Called when the sentinel scrolls into view while `enabled` is true. */
+  onLoadMore: () => void;
+  /** Disable while loading, on error, or when there is nothing more to load. */
+  enabled: boolean;
+  rootMargin?: string;
+}
 
-  const setSentinel = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
-
-      if (!node || !hasMore || loading) {
-        sentinelRef.current = null;
-        return;
-      }
-
-      observerRef.current = new IntersectionObserver(
-        (entries) => {
-          if (entries[0].isIntersecting && hasMore && !loading) {
-            loadMore();
-          }
-        },
-        { threshold: 0.1 },
-      );
-
-      observerRef.current.observe(node);
-      sentinelRef.current = node;
-    },
-    [hasMore, loading, loadMore],
-  );
+/**
+ * Returns a callback ref for a sentinel element. When the sentinel becomes
+ * visible, `onLoadMore` fires. The observer is recreated whenever `enabled`
+ * flips back on, so a sentinel that is still visible after a page loads
+ * triggers the next page too.
+ */
+export function useInfiniteScroll({
+  onLoadMore,
+  enabled,
+  rootMargin = "200px",
+}: UseInfiniteScrollOptions) {
+  const [sentinel, setSentinel] = useState<Element | null>(null);
+  const handleIntersect = useEffectEvent(onLoadMore);
 
   useEffect(() => {
-    return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-      }
-    };
-  }, []);
+    if (!sentinel || !enabled) return;
 
-  return { sentinelRef: setSentinel };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) handleIntersect();
+      },
+      { rootMargin },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [sentinel, enabled, rootMargin]);
+
+  return setSentinel;
 }

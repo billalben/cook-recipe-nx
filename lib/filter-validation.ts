@@ -1,5 +1,7 @@
 import {
+  DEFAULT_MEAL_TYPES,
   FILTER_DATA,
+  FILTER_KEYS,
   MEAL_TYPE_VALUES,
   type MealType,
 } from "@/lib/filter-data";
@@ -148,4 +150,17 @@ export function sanitizeApiSearchParams(
 
   output.set("type", "public");
   return output;
+}
+
+/** True when the params contain at least one recipe filter or a search query. */
+export function hasActiveFilter(params: URLSearchParams): boolean {
+  return FILTER_KEYS.some((key) => params.has(key));
+}
+
+/** Filters applied when `/recipes` is opened without any. */
+export function defaultFilterParams(): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const mealType of DEFAULT_MEAL_TYPES)
+    params.append("mealType", mealType);
+  return params;
 }

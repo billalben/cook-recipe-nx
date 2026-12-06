@@ -7,7 +7,8 @@ import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import { Carousel } from "@/components/carousel";
 import { ChevronRight } from "lucide-react";
-import { CARD_FIELDS, type EdamamResponse } from "@/lib/types";
+import { fetchRecipeCards, getErrorMessage } from "@/lib/api-client";
+import type { EdamamResponse } from "@/lib/types";
 
 const CUISINES = [
   { label: "Asian", type: "asian" },
@@ -21,47 +22,32 @@ export function CuisineSliders() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     async function load() {
       setLoading(true);
       setError(null);
 
       const settled = await Promise.allSettled(
-        CUISINES.map(async (cuisine) => {
-          const params = new URLSearchParams({
-            type: "public",
-            cuisineType: cuisine.type,
-          });
-          for (const field of CARD_FIELDS) {
-            params.append("field", field);
-          }
-          const res = await fetch(`/api/recipes?${params.toString()}`);
-          if (!res.ok) {
-            const body = await res.json().catch(() => null);
-            throw new Error(
-              body?.message ||
-                body?.errors?.[0]?.error ||
-                body?.error ||
-                `Request failed (${res.status})`,
-            );
-          }
-          return (await res.json()) as EdamamResponse;
-        }),
+        CUISINES.map((cuisine) =>
+          fetchRecipeCards({ cuisineType: cuisine.type }, { signal }),
+        ),
       );
-
-      if (cancelled) return;
+      if (signal.aborted) return;
 
       const results: Record<string, EdamamResponse | null> = {};
       let firstError: string | null = null;
       settled.forEach((outcome, i) => {
-        const label = CUISINES[i].label;
+        const { label } = CUISINES[i];
         if (outcome.status === "fulfilled") {
           results[label] = outcome.value;
         } else {
           results[label] = null;
-          firstError ??=
-            (outcome.reason as Error)?.message || "Failed to load recipes";
+          firstError ??= getErrorMessage(
+            outcome.reason,
+            "Failed to load recipes",
+          );
         }
       });
 
@@ -71,9 +57,7 @@ export function CuisineSliders() {
     }
 
     load();
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [reloadKey]);
 
   const handleRetry = () => setReloadKey((key) => key + 1);

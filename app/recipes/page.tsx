@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { DEFAULT_MEAL_TYPES, FILTER_KEYS } from "@/lib/filter-data";
-import { sanitizeRecipeSearchParams } from "@/lib/filter-validation";
+import {
+  defaultFilterParams,
+  hasActiveFilter,
+  sanitizeRecipeSearchParams,
+} from "@/lib/filter-validation";
 import { RecipesPageContent } from "./recipes-content";
 
 export const metadata: Metadata = {
@@ -32,19 +35,11 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
   }
 
   const { params: sanitized, changed } = sanitizeRecipeSearchParams(input);
-  const hasFilter = FILTER_KEYS.some((key) => sanitized.has(key));
 
-  if (changed && hasFilter) {
-    redirect(`/recipes?${sanitized.toString()}`);
+  if (!hasActiveFilter(sanitized)) {
+    redirect(`/recipes?${defaultFilterParams().toString()}`);
   }
-
-  if (!hasFilter) {
-    const defaults = new URLSearchParams();
-    for (const mealType of DEFAULT_MEAL_TYPES) {
-      defaults.append("mealType", mealType);
-    }
-    redirect(`/recipes?${defaults.toString()}`);
-  }
+  if (changed) redirect(`/recipes?${sanitized.toString()}`);
 
   return (
     <Suspense fallback={<RecipesSkeleton />}>

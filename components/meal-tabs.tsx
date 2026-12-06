@@ -6,12 +6,25 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipe-card";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
-import { CARD_FIELDS, type Hit, type EdamamResponse } from "@/lib/types";
+import {
+  fetchRecipeCards,
+  getErrorMessage,
+  isAbortError,
+} from "@/lib/api-client";
+import type { Hit } from "@/lib/types";
 import { normalizeMealType } from "@/lib/filter-validation";
 import { MEAL_TYPES, type MealType } from "@/lib/filter-data";
 
 const DEFAULT_MEAL_TYPE: MealType = "breakfast";
 const MEAL_PARAM = "mealType";
+const TAB_RECIPE_LIMIT = 12;
+
+function omitKey<T>(record: Record<string, T>, key: string) {
+  if (!(key in record)) return record;
+  const next = { ...record };
+  delete next[key];
+  return next;
+}
 
 export function MealTabs() {
   const router = useRouter();
@@ -40,54 +53,24 @@ export function MealTabs() {
 
   useEffect(() => {
     if (loadedTabs.has(activeTab)) return;
-    let cancelled = false;
+    const controller = new AbortController();
 
-    const params = new URLSearchParams({
-      type: "public",
-      mealType: activeTab,
-    });
-    for (const field of CARD_FIELDS) {
-      params.append("field", field);
-    }
-
-    fetch(`/api/recipes?${params.toString()}`)
-      .then(async (res) => {
-        if (!res.ok) {
-          const body = await res.json().catch(() => null);
-          throw new Error(
-            body?.message ||
-              body?.errors?.[0]?.error ||
-              body?.error ||
-              `Request failed (${res.status})`,
-          );
-        }
-        return res.json();
-      })
-      .then((data: EdamamResponse) => {
-        if (cancelled) return;
+    fetchRecipeCards({ mealType: activeTab }, { signal: controller.signal })
+      .then((data) => {
         setTabData((prev) => ({
           ...prev,
-          [activeTab]: data.hits?.slice(0, 12) ?? [],
+          [activeTab]: data.hits.slice(0, TAB_RECIPE_LIMIT),
         }));
-        setErrors((prev) => {
-          if (!prev[activeTab]) return prev;
-          const next = { ...prev };
-          delete next[activeTab];
-          return next;
-        });
+        setErrors((prev) => omitKey(prev, activeTab));
+        setLoadedTabs((prev) => new Set(prev).add(activeTab));
       })
-      .catch((err: Error) => {
-        if (cancelled) return;
-        setErrors((prev) => ({ ...prev, [activeTab]: err.message }));
-      })
-      .finally(() => {
-        if (cancelled) return;
+      .catch((err: unknown) => {
+        if (isAbortError(err)) return;
+        setErrors((prev) => ({ ...prev, [activeTab]: getErrorMessage(err) }));
         setLoadedTabs((prev) => new Set(prev).add(activeTab));
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [activeTab, loadedTabs]);
 
   const handleTabClick = useCallback(
@@ -100,12 +83,7 @@ export function MealTabs() {
   );
 
   const handleRetry = useCallback((mealType: MealType) => {
-    setErrors((prev) => {
-      if (!prev[mealType]) return prev;
-      const next = { ...prev };
-      delete next[mealType];
-      return next;
-    });
+    setErrors((prev) => omitKey(prev, mealType));
     setLoadedTabs((prev) => {
       if (!prev.has(mealType)) return prev;
       const next = new Set(prev);

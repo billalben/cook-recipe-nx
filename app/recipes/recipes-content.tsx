@@ -1,182 +1,142 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipe-card";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import { FilterBar } from "@/components/filter-bar";
-import { CARD_FIELDS, type EdamamResponse } from "@/lib/types";
-import { DEFAULT_MEAL_TYPES, FILTER_KEYS } from "@/lib/filter-data";
-import { sanitizeRecipeSearchParams } from "@/lib/filter-validation";
-
-async function readErrorMessage(res: Response): Promise<string> {
-  const body = await res.json().catch(() => null);
-  return (
-    body?.message ||
-    body?.errors?.[0]?.error ||
-    body?.error ||
-    `Request failed (${res.status})`
-  );
-}
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import {
+  fetchRecipeCards,
+  fetchRecipePage,
+  getErrorMessage,
+  isAbortError,
+} from "@/lib/api-client";
+import {
+  defaultFilterParams,
+  hasActiveFilter,
+  sanitizeRecipeSearchParams,
+} from "@/lib/filter-validation";
+import type { Hit } from "@/lib/types";
 
 export function RecipesPageContent() {
   const searchParams = useSearchParams();
 
-  const paramsString = useMemo(() => {
-    const params = sanitizeRecipeSearchParams(
+  const filtersKey = useMemo(() => {
+    const { params } = sanitizeRecipeSearchParams(
       new URLSearchParams(searchParams.toString()),
-    ).params;
-    params.set("type", "public");
-    params.delete("field");
-    for (const field of CARD_FIELDS) {
-      params.append("field", field);
-    }
-
-    if (!FILTER_KEYS.some((key) => params.has(key))) {
-      for (const mealType of DEFAULT_MEAL_TYPES) {
-        params.append("mealType", mealType);
-      }
-    }
-
-    return params.toString();
+    );
+    return (
+      hasActiveFilter(params) ? params : defaultFilterParams()
+    ).toString();
   }, [searchParams]);
 
   return (
     <div className="flex min-h-[calc(100vh-var(--header-height))] flex-col md:flex-row">
       <FilterBar />
-      <RecipesGrid key={paramsString} paramsString={paramsString} />
+      <RecipesGrid key={filtersKey} filtersKey={filtersKey} />
     </div>
   );
 }
 
-function RecipesGrid({ paramsString }: { paramsString: string }) {
-  const [state, setState] = useState<{
-    recipes: EdamamResponse["hits"];
-    nextUrl: string | null;
-    hasLoaded: boolean;
-    loadingMore: boolean;
-    error: string | null;
-    loadMoreError: string | null;
-  }>({
-    recipes: [],
-    nextUrl: null,
-    hasLoaded: false,
-    loadingMore: false,
-    error: null,
-    loadMoreError: null,
-  });
+interface GridState {
+  recipes: Hit[];
+  nextUrl: string | null;
+  hasLoaded: boolean;
+  loadingMore: boolean;
+  error: string | null;
+  loadMoreError: string | null;
+}
 
+const INITIAL_STATE: GridState = {
+  recipes: [],
+  nextUrl: null,
+  hasLoaded: false,
+  loadingMore: false,
+  error: null,
+  loadMoreError: null,
+};
+
+function mergeUniqueHits(current: Hit[], incoming: Hit[]): Hit[] {
+  const seen = new Set(current.map((hit) => hit.recipe.uri));
+  return [
+    ...current,
+    ...incoming.filter((hit) => {
+      if (seen.has(hit.recipe.uri)) return false;
+      seen.add(hit.recipe.uri);
+      return true;
+    }),
+  ];
+}
+
+/** Keyed by `filtersKey`, so changing filters remounts with fresh state. */
+function RecipesGrid({ filtersKey }: { filtersKey: string }) {
+  const [state, setState] = useState<GridState>(INITIAL_STATE);
   const [reloadKey, setReloadKey] = useState(0);
-  const fetchingRef = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
-    fetchingRef.current = true;
+    const controller = new AbortController();
 
-    setState((prev) => ({
-      ...prev,
-      hasLoaded: false,
-      error: null,
-      loadMoreError: null,
-    }));
-
-    fetch(`/api/recipes?${paramsString}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(await readErrorMessage(res));
-        return res.json();
-      })
-      .then((data: EdamamResponse) => {
-        if (cancelled) return;
+    fetchRecipeCards(new URLSearchParams(filtersKey), {
+      signal: controller.signal,
+    })
+      .then((data) => {
         setState({
-          recipes: data.hits ?? [],
+          ...INITIAL_STATE,
+          recipes: data.hits,
           nextUrl: data._links?.next?.href ?? null,
           hasLoaded: true,
-          loadingMore: false,
-          error: null,
-          loadMoreError: null,
         });
-        fetchingRef.current = false;
       })
-      .catch((err: Error) => {
-        if (cancelled) return;
-        setState((prev) => ({
-          ...prev,
+      .catch((err: unknown) => {
+        if (isAbortError(err)) return;
+        setState({
+          ...INITIAL_STATE,
           hasLoaded: true,
-          loadingMore: false,
-          error: err.message,
-        }));
-        fetchingRef.current = false;
+          error: getErrorMessage(err),
+        });
       });
 
-    return () => {
-      cancelled = true;
-      fetchingRef.current = false;
-    };
-  }, [paramsString, reloadKey]);
+    return () => controller.abort();
+  }, [filtersKey, reloadKey]);
 
   const handleRetry = useCallback(() => {
+    setState(INITIAL_STATE);
     setReloadKey((key) => key + 1);
   }, []);
 
   const handleLoadMore = useCallback(async () => {
-    if (!state.nextUrl || state.loadingMore || fetchingRef.current) return;
+    const { nextUrl, loadingMore } = state;
+    if (!nextUrl || loadingMore) return;
 
     setState((prev) => ({ ...prev, loadingMore: true, loadMoreError: null }));
 
     try {
-      const res = await fetch(state.nextUrl);
-      if (!res.ok) throw new Error(await readErrorMessage(res));
-      const data: EdamamResponse = await res.json();
-
-      setState((prev) => {
-        const merged = [...prev.recipes, ...(data.hits ?? [])];
-        const seen = new Set<string>();
-        const unique = merged.filter((hit) => {
-          if (seen.has(hit.recipe.uri)) return false;
-          seen.add(hit.recipe.uri);
-          return true;
-        });
-        return {
-          ...prev,
-          recipes: unique,
-          nextUrl: data._links?.next?.href ?? null,
-          loadingMore: false,
-          loadMoreError: null,
-        };
-      });
+      const data = await fetchRecipePage(nextUrl);
+      setState((prev) => ({
+        ...prev,
+        recipes: mergeUniqueHits(prev.recipes, data.hits),
+        nextUrl: data._links?.next?.href ?? null,
+        loadingMore: false,
+      }));
     } catch (err) {
       setState((prev) => ({
         ...prev,
         loadingMore: false,
-        loadMoreError: (err as Error).message,
+        loadMoreError: getErrorMessage(err),
       }));
     }
-  }, [state.nextUrl, state.loadingMore]);
+  }, [state]);
 
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (
-          entries[0].isIntersecting &&
-          state.nextUrl &&
-          !state.loadingMore &&
-          !state.loadMoreError
-        ) {
-          handleLoadMore();
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [state.nextUrl, state.loadingMore, state.loadMoreError, handleLoadMore]);
+  const sentinelRef = useInfiniteScroll({
+    onLoadMore: handleLoadMore,
+    enabled:
+      state.hasLoaded &&
+      !!state.nextUrl &&
+      !state.loadingMore &&
+      !state.loadMoreError,
+  });
 
   return (
     <div className="flex-1 p-4 md:p-6">
