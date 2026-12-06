@@ -1,4 +1,5 @@
-import { buildEdamamUrl } from "@/lib/api";
+import "server-only";
+import { getServerEnv } from "@/lib/env";
 import {
   EdamamResponseSchema,
   RecipeDetailSchema,
@@ -13,9 +14,11 @@ export const EDAMAM_CACHE_HEADERS = {
   "Cache-Control": `public, s-maxage=${EDAMAM_REVALIDATE}, stale-while-revalidate=${EDAMAM_STALE_WHILE_REVALIDATE}`,
 } as const;
 
+const CREDENTIAL_PARAMS = ["app_id", "app_key"] as const;
+
 export class EdamamError extends Error {
-  status: number;
-  rateLimited: boolean;
+  readonly status: number;
+  readonly rateLimited: boolean;
 
   constructor(message: string, status: number, rateLimited = false) {
     super(message);
@@ -31,8 +34,8 @@ interface EdamamErrorBody {
   errors?: { error?: string }[];
 }
 
-function isRateLimited(status: number, message: string): boolean {
-  return status === 429 || /limit/i.test(message);
+function isRateLimitMessage(message: string): boolean {
+  return /limit/i.test(message);
 }
 
 function errorMessageFromBody(
@@ -47,34 +50,45 @@ function errorMessageFromBody(
   );
 }
 
-export function isRateLimitedMessage(message: string): boolean {
-  return /limit/i.test(message);
-}
-
 export function friendlyErrorMessage(message: string): string {
-  if (isRateLimitedMessage(message)) {
+  if (isRateLimitMessage(message)) {
     return "Recipes are taking a break for a bit. Please try again later.";
   }
   return message || "Something went wrong while loading recipes.";
+}
+
+/** Builds an Edamam URL with credentials attached. Server-only. */
+function buildEdamamUrl(queries?: URLSearchParams, id?: string): string {
+  const { EDAMAM_APP_ID, EDAMAM_APP_KEY, EDAMAM_BASE_URL } = getServerEnv();
+  const params = new URLSearchParams({
+    app_id: EDAMAM_APP_ID,
+    app_key: EDAMAM_APP_KEY,
+  });
+
+  queries?.forEach((value, key) => {
+    if ((CREDENTIAL_PARAMS as readonly string[]).includes(key)) return;
+    params.append(key, value);
+  });
+
+  if (!params.has("type")) params.set("type", "public");
+
+  const base = id ? `${EDAMAM_BASE_URL}/${id}` : EDAMAM_BASE_URL;
+  return `${base}?${params.toString()}`;
 }
 
 async function fetchEdamamJson(
   queries?: URLSearchParams,
   id?: string,
 ): Promise<unknown> {
-  const url = buildEdamamUrl(queries, id);
-  const res = await fetch(url, {
+  const res = await fetch(buildEdamamUrl(queries, id), {
     next: { revalidate: EDAMAM_REVALIDATE, tags: ["edamam"] },
   });
 
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as EdamamErrorBody | null;
     const message = errorMessageFromBody(body, res.status);
-    throw new EdamamError(
-      message,
-      res.status,
-      isRateLimited(res.status, message),
-    );
+    const rateLimited = res.status === 429 || isRateLimitMessage(message);
+    throw new EdamamError(message, res.status, rateLimited);
   }
 
   return res.json();
@@ -104,13 +118,16 @@ export async function fetchEdamamDetail(id: string): Promise<Recipe | null> {
   return parsed.data.recipe ?? null;
 }
 
+/**
+ * Rewrites Edamam's pagination link into an internal `/api/recipes` URL,
+ * stripping credentials so they never reach the browser.
+ */
 export function rewriteNextLink(nextHref: string | undefined): string | null {
   if (!nextHref) return null;
 
   try {
     const url = new URL(nextHref);
-    url.searchParams.delete("app_id");
-    url.searchParams.delete("app_key");
+    for (const param of CREDENTIAL_PARAMS) url.searchParams.delete(param);
     return `/api/recipes?${url.searchParams.toString()}`;
   } catch {
     return null;

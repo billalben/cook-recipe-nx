@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -11,16 +12,15 @@ import { ErrorState } from "@/components/error-state";
 import { DetailContent } from "./detail-content";
 import type { Recipe } from "@/lib/types";
 
-interface Props {
-  params: Promise<{ id: string }>;
-}
+type Props = PageProps<"/detail/[id]">;
 
 type RecipeResult =
   | { status: "ok"; recipe: Recipe }
   | { status: "notFound" }
   | { status: "error"; message: string };
 
-async function fetchRecipe(id: string): Promise<RecipeResult> {
+/** Memoized per request so metadata and page share a single lookup. */
+const fetchRecipe = cache(async (id: string): Promise<RecipeResult> => {
   if (!isValidRecipeId(id)) return { status: "notFound" };
 
   try {
@@ -40,7 +40,7 @@ async function fetchRecipe(id: string): Promise<RecipeResult> {
           : "Something went wrong while loading this recipe.",
     };
   }
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
