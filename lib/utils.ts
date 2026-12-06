@@ -1,4 +1,4 @@
-import type { EdamamImages } from "@/lib/types";
+import type { CardRecipe, EdamamImages } from "@/lib/types";
 
 export interface TimeResult {
   time: number;
@@ -36,4 +36,19 @@ export function getBestImage(images: EdamamImages | undefined): ImageInfo {
     images.SMALL ??
     images.THUMBNAIL ?? { url: "", width: 0, height: 0 }
   );
+}
+
+/** Maps an Edamam recipe (card or full) to the compact card shape. */
+export function toCardRecipe(recipe: {
+  uri: string;
+  label: string;
+  image: string;
+  totalTime: number;
+}): CardRecipe {
+  return {
+    id: extractRecipeId(recipe.uri),
+    title: recipe.label,
+    image: recipe.image,
+    cookingTime: recipe.totalTime,
+  };
 }

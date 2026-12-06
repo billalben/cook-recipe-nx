@@ -1,85 +1,31 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
 import { Bookmark } from "lucide-react";
-import { fetchRecipeById } from "@/lib/api-client";
-import { extractRecipeId } from "@/lib/utils";
+import { useIsRecipeSaved } from "@/hooks/use-saved-recipes";
+import { showSnackbar } from "@/lib/notify";
+import { removeRecipe, saveRecipe } from "@/lib/saved-recipes";
 import type { CardRecipe } from "@/lib/types";
 
-function getStoredRecipe(recipeId: string): CardRecipe | null {
-  if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(`cookio-recipe${recipeId}`);
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-function storeRecipe(recipeId: string, recipe: CardRecipe) {
-  window.localStorage.setItem(
-    `cookio-recipe${recipeId}`,
-    JSON.stringify(recipe),
-  );
-}
-
-function removeStoredRecipe(recipeId: string) {
-  window.localStorage.removeItem(`cookio-recipe${recipeId}`);
-}
-
-function subscribe(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
-  window.addEventListener("snackbar", onStoreChange);
-  return () => {
-    window.removeEventListener("storage", onStoreChange);
-    window.removeEventListener("snackbar", onStoreChange);
-  };
-}
-
 interface SaveButtonProps {
-  recipeId: string;
+  recipe: CardRecipe;
 }
 
-export function SaveButton({ recipeId }: SaveButtonProps) {
-  const isSaved = useSyncExternalStore(
-    subscribe,
-    () => !!getStoredRecipe(recipeId),
-    () => false,
-  );
+export function SaveButton({ recipe }: SaveButtonProps) {
+  const isSaved = useIsRecipeSaved(recipe.id);
 
-  const handleClick = useCallback(async () => {
+  const handleClick = () => {
     if (isSaved) {
-      removeStoredRecipe(recipeId);
-      window.dispatchEvent(
-        new CustomEvent("snackbar", { detail: "Removed from Recipe book" }),
-      );
-      return;
+      removeRecipe(recipe.id);
+      showSnackbar("Removed from Recipe book");
+    } else {
+      saveRecipe(recipe);
+      showSnackbar("Added to Recipe book");
     }
-
-    try {
-      const recipe = await fetchRecipeById(recipeId);
-      const cardRecipe: CardRecipe = {
-        id: extractRecipeId(recipe.uri),
-        title: recipe.label,
-        image: recipe.image,
-        cookingTime: recipe.totalTime,
-      };
-      storeRecipe(recipeId, cardRecipe);
-      window.dispatchEvent(
-        new CustomEvent("snackbar", { detail: "Added to Recipe book" }),
-      );
-    } catch (err) {
-      window.dispatchEvent(
-        new CustomEvent("snackbar", {
-          detail: (err as Error).message || "Failed to save recipe",
-        }),
-      );
-    }
-  }, [recipeId, isSaved]);
+  };
 
   return (
     <button
+      type="button"
       onClick={handleClick}
       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
         isSaved

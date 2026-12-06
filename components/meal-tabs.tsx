@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useId } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipe-card";
+import { toCardRecipe } from "@/lib/utils";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import {
@@ -160,10 +161,7 @@ export function MealTabs() {
                   {(tabData[type] ?? []).map((hit, i) => (
                     <RecipeCard
                       key={hit.recipe.uri}
-                      title={hit.recipe.label}
-                      image={hit.recipe.image}
-                      cookingTime={hit.recipe.totalTime}
-                      uri={hit.recipe.uri}
+                      recipe={toCardRecipe(hit.recipe)}
                       index={i}
                     />
                   ))}

@@ -1,79 +1,35 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
-import type { CardRecipe } from "@/lib/types";
+import { useSyncExternalStore } from "react";
+import {
+  getSavedRecipes,
+  getServerSavedRecipes,
+  isRecipeSaved,
+  subscribeSavedRecipes,
+} from "@/lib/saved-recipes";
 
-const EMPTY_RECIPES: CardRecipe[] = [];
+const subscribeNoop = () => () => {};
 
-function loadFromStorage(): CardRecipe[] {
-  if (typeof window === "undefined") return EMPTY_RECIPES;
-  const keys = Object.keys(window.localStorage).filter((k) =>
-    k.startsWith("cookio-recipe"),
-  );
-  const recipes: CardRecipe[] = [];
-  for (const key of keys) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (raw) recipes.push(JSON.parse(raw));
-    } catch {
-      // skip invalid
-    }
-  }
-  return recipes;
-}
-
-let snapshot: CardRecipe[] | null = null;
-
-function getSavedSnapshot(): CardRecipe[] {
-  if (snapshot === null) snapshot = loadFromStorage();
-  return snapshot;
-}
-
-function getServerSnapshot(): CardRecipe[] {
-  return EMPTY_RECIPES;
-}
-
-function subscribe(onStoreChange: () => void) {
-  const handleChange = () => {
-    snapshot = null;
-    onStoreChange();
-  };
-  window.addEventListener("storage", handleChange);
-  window.addEventListener("snackbar", handleChange);
-  return () => {
-    window.removeEventListener("storage", handleChange);
-    window.removeEventListener("snackbar", handleChange);
-  };
-}
-
-function subscribeNoop() {
-  return () => {};
-}
-
-function getIsClient() {
-  return true;
-}
-
-function getIsServer() {
-  return false;
-}
-
+/** All saved recipes; `loading` is true during SSR and hydration. */
 export function useSavedRecipes() {
   const savedRecipes = useSyncExternalStore(
-    subscribe,
-    getSavedSnapshot,
-    getServerSnapshot,
+    subscribeSavedRecipes,
+    getSavedRecipes,
+    getServerSavedRecipes,
   );
   const isClient = useSyncExternalStore(
     subscribeNoop,
-    getIsClient,
-    getIsServer,
+    () => true,
+    () => false,
   );
 
-  const refresh = useCallback(() => {
-    snapshot = null;
-    window.dispatchEvent(new Event("snackbar"));
-  }, []);
+  return { savedRecipes, loading: !isClient };
+}
 
-  return { savedRecipes, loading: !isClient, refresh };
+export function useIsRecipeSaved(id: string): boolean {
+  return useSyncExternalStore(
+    subscribeSavedRecipes,
+    () => isRecipeSaved(id),
+    () => false,
+  );
 }

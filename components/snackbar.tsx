@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { subscribeSnackbar } from "@/lib/notify";
 
 interface SnackbarMessage {
   id: number;
@@ -16,8 +17,7 @@ export function Snackbar() {
     new Map(),
   );
 
-  const addMessage = useCallback((e: Event) => {
-    const text = (e as CustomEvent<string>).detail;
+  const addMessage = useCallback((text: string) => {
     const id = nextId++;
     setMessages((prev) => [...prev, { id, text, state: "in" }]);
 
@@ -37,10 +37,10 @@ export function Snackbar() {
   }, []);
 
   useEffect(() => {
-    window.addEventListener("snackbar", addMessage);
+    const unsubscribe = subscribeSnackbar(addMessage);
     const timers = timersRef.current;
     return () => {
-      window.removeEventListener("snackbar", addMessage);
+      unsubscribe();
       for (const timer of timers.values()) {
         clearTimeout(timer);
       }

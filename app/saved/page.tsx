@@ -26,14 +26,7 @@ export default function SavedRecipesPage() {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {savedRecipes.map((recipe, i) => (
-            <RecipeCard
-              key={recipe.id}
-              title={recipe.title}
-              image={recipe.image}
-              cookingTime={recipe.cookingTime}
-              uri={`http://www.edamam.com/ontologies/edamam.owl#recipe_${recipe.id}`}
-              index={i}
-            />
+            <RecipeCard key={recipe.id} recipe={recipe} index={i} />
           ))}
         </div>
       )}

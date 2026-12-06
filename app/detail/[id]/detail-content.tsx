@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock, Maximize2, X } from "lucide-react";
 import { SaveButton } from "@/components/save-button";
-import { getTime, getBestImage } from "@/lib/utils";
+import { getBestImage, getTime, toCardRecipe } from "@/lib/utils";
 import type { Recipe } from "@/lib/types";
 
 interface DetailContentProps {
@@ -97,7 +97,7 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
           <h1 className="font-display text-2xl text-on-surface md:text-3xl">
             {recipe.label ?? "Untitled"}
           </h1>
-          <SaveButton recipeId={recipeId} />
+          <SaveButton recipe={{ ...toCardRecipe(recipe), id: recipeId }} />
         </div>
 
         <p className="mb-6 text-on-surface-variant">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RecipeCard } from "@/components/recipe-card";
+import { toCardRecipe } from "@/lib/utils";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import { Carousel } from "@/components/carousel";
@@ -94,12 +95,7 @@ export function CuisineSliders() {
                     data-carousel-item
                     className="max-w-[200px] min-w-[180px] flex-shrink-0"
                   >
-                    <RecipeCard
-                      title={hit.recipe.label}
-                      image={hit.recipe.image}
-                      cookingTime={hit.recipe.totalTime}
-                      uri={hit.recipe.uri}
-                    />
+                    <RecipeCard recipe={toCardRecipe(hit.recipe)} />
                   </div>
                 ))}
                 <div

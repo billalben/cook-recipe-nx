@@ -1,24 +1,17 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import { SaveButton } from "@/components/save-button";
-import { getTime, extractRecipeId } from "@/lib/utils";
+import { getTime } from "@/lib/utils";
+import type { CardRecipe } from "@/lib/types";
 
 interface RecipeCardProps {
-  title: string;
-  image: string;
-  cookingTime: number;
-  uri: string;
+  recipe: CardRecipe;
+  /** Position in the list; staggers the fade-in animation. */
   index?: number;
 }
 
-export function RecipeCard({
-  title,
-  image,
-  cookingTime,
-  uri,
-  index = 0,
-}: RecipeCardProps) {
-  const recipeId = extractRecipeId(uri);
+export function RecipeCard({ recipe, index = 0 }: RecipeCardProps) {
+  const { id: recipeId, title, image, cookingTime } = recipe;
   const { time, timeUnit } = getTime(cookingTime);
 
   return (
@@ -54,7 +47,7 @@ export function RecipeCard({
               {time || "<1"} {timeUnit}
             </span>
           </div>
-          <SaveButton recipeId={recipeId} />
+          <SaveButton recipe={recipe} />
         </div>
       </div>
     </div>

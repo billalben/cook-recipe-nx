@@ -1,4 +1,4 @@
-import { CARD_FIELDS, type EdamamResponse, type Recipe } from "@/lib/types";
+import { CARD_FIELDS, type EdamamResponse } from "@/lib/types";
 
 /**
  * Browser-side client for the internal `/api/recipes` routes.
@@ -83,16 +83,4 @@ export function fetchRecipePage(
   options?: RequestOptions,
 ): Promise<EdamamResponse> {
   return getJson<EdamamResponse>(nextUrl, options);
-}
-
-export async function fetchRecipeById(
-  id: string,
-  options?: RequestOptions,
-): Promise<Recipe> {
-  const data = await getJson<{ recipe?: Recipe }>(
-    `${RECIPES_ENDPOINT}/${encodeURIComponent(id)}`,
-    options,
-  );
-  if (!data.recipe) throw new ApiError("Recipe not found", 404);
-  return data.recipe;
 }

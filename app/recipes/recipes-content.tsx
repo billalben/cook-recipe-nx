@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipe-card";
+import { toCardRecipe } from "@/lib/utils";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import { FilterBar } from "@/components/filter-bar";
@@ -162,10 +163,7 @@ function RecipesGrid({ filtersKey }: { filtersKey: string }) {
             {state.recipes.map((hit, i) => (
               <RecipeCard
                 key={hit.recipe.uri}
-                title={hit.recipe.label}
-                image={hit.recipe.image}
-                cookingTime={hit.recipe.totalTime}
-                uri={hit.recipe.uri}
+                recipe={toCardRecipe(hit.recipe)}
                 index={i}
               />
             ))}
