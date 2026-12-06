@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipe-card";
 import { toCardRecipe } from "@/lib/utils";
-import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import { FilterBar } from "@/components/filter-bar";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
@@ -20,6 +19,7 @@ import {
   sanitizeRecipeSearchParams,
 } from "@/lib/filter-validation";
 import type { Hit } from "@/lib/types";
+import { RecipeGrid, SkeletonGrid } from "@/components/recipe-grid";
 
 export function RecipesPageContent() {
   const searchParams = useSearchParams();
@@ -146,11 +146,7 @@ function RecipesGrid({ filtersKey }: { filtersKey: string }) {
       </h2>
 
       {!state.hasLoaded ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
+        <SkeletonGrid count={12} />
       ) : state.error ? (
         <ErrorState message={state.error} onRetry={handleRetry} />
       ) : state.recipes.length === 0 ? (
@@ -159,7 +155,7 @@ function RecipesGrid({ filtersKey }: { filtersKey: string }) {
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <RecipeGrid>
             {state.recipes.map((hit, i) => (
               <RecipeCard
                 key={hit.recipe.uri}
@@ -167,15 +163,9 @@ function RecipesGrid({ filtersKey }: { filtersKey: string }) {
                 index={i}
               />
             ))}
-          </div>
+          </RecipeGrid>
 
-          {state.loadingMore && (
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <SkeletonCard key={i} />
-              ))}
-            </div>
-          )}
+          {state.loadingMore && <SkeletonGrid count={6} className="mt-4" />}
 
           {state.loadMoreError ? (
             <ErrorState

@@ -127,7 +127,7 @@ export function HeroSearch() {
           </div>
           <button
             type="submit"
-            className="shrink-0 bg-primary px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-orange-600"
+            className="shrink-0 bg-primary px-6 py-3.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90"
           >
             Search
           </button>

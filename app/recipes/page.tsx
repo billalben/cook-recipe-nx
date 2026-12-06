@@ -7,6 +7,7 @@ import {
   sanitizeRecipeSearchParams,
 } from "@/lib/filter-validation";
 import { RecipesPageContent } from "./recipes-content";
+import { SkeletonGrid } from "@/components/recipe-grid";
 
 export const metadata: Metadata = {
   title: "Recipes — Cook.io",
@@ -56,17 +57,7 @@ function RecipesSkeleton() {
         <h2 className="mb-6 font-display text-xl text-on-surface md:text-2xl">
           All Recipes
         </h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-outline">
-              <div className="skeleton skeleton-card-banner" />
-              <div className="p-3">
-                <div className="skeleton skeleton-card-title" />
-                <div className="skeleton skeleton-card-text" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <SkeletonGrid count={12} />
       </div>
     </div>
   );

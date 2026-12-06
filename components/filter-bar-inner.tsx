@@ -153,7 +153,7 @@ function FilterPanelBody({
         <button
           type="button"
           onClick={onApply}
-          className="flex-1 rounded-full bg-primary py-2.5 text-sm font-medium text-white transition-colors hover:bg-orange-600"
+          className="flex-1 rounded-full bg-primary py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90"
         >
           Apply
           {activeCount > 0 && (
@@ -263,14 +263,14 @@ export function FilterBarInner({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`fixed right-4 bottom-[calc(var(--mobile-nav-height)+16px)] z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:scale-105 md:hidden ${
+        className={`fixed right-4 bottom-[calc(var(--mobile-nav-height)+16px)] z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg transition-transform hover:scale-105 md:hidden ${
           isOpen ? "scale-0" : "scale-100"
         }`}
         aria-label="Open filters"
       >
         <Filter className="h-5 w-5" />
         {activeCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-primary">
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-on-primary text-xs font-bold text-primary">
             {activeCount}
           </span>
         )}

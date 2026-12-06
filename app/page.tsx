@@ -3,8 +3,8 @@ import { HeroSearch } from "@/components/hero-search";
 import { MealTabs } from "@/components/meal-tabs";
 import { CuisineSliders } from "@/components/cuisine-slider";
 import { HealthTags } from "@/components/health-tags";
-import { SkeletonCard } from "@/components/skeleton-card";
 import { Footer } from "@/components/footer";
+import { SkeletonGrid } from "@/components/recipe-grid";
 
 export default function HomePage() {
   return (
@@ -32,11 +32,7 @@ function MealTabsSkeleton() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
+        <SkeletonGrid count={12} variant="wide" />
       </div>
     </section>
   );

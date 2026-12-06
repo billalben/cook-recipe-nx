@@ -2,7 +2,7 @@
 
 import { useSavedRecipes } from "@/hooks/use-saved-recipes";
 import { RecipeCard } from "@/components/recipe-card";
-import { SkeletonCard } from "@/components/skeleton-card";
+import { RecipeGrid, SkeletonGrid } from "@/components/recipe-grid";
 
 export default function SavedRecipesPage() {
   const { savedRecipes, loading } = useSavedRecipes();
@@ -14,21 +14,17 @@ export default function SavedRecipesPage() {
       </h1>
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
+        <SkeletonGrid count={6} variant="wide" />
       ) : savedRecipes.length === 0 ? (
         <p className="py-16 text-center text-lg text-on-surface-variant">
           You haven&apos;t saved any recipes yet!
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <RecipeGrid variant="wide">
           {savedRecipes.map((recipe, i) => (
             <RecipeCard key={recipe.id} recipe={recipe} index={i} />
           ))}
-        </div>
+        </RecipeGrid>
       )}
     </div>
   );

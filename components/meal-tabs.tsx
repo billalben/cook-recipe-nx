@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RecipeCard } from "@/components/recipe-card";
 import { toCardRecipe } from "@/lib/utils";
-import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import {
   fetchRecipeCards,
@@ -15,6 +14,7 @@ import {
 import type { Hit } from "@/lib/types";
 import { normalizeMealType } from "@/lib/filter-validation";
 import { MEAL_TYPES, type MealType } from "@/lib/filter-data";
+import { RecipeGrid, SkeletonGrid } from "@/components/recipe-grid";
 
 const DEFAULT_MEAL_TYPE: MealType = "breakfast";
 const MEAL_PARAM = "mealType";
@@ -145,11 +145,7 @@ export function MealTabs() {
             hidden={activeTab !== type}
           >
             {isTabLoading(type) ? (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <SkeletonCard key={i} />
-                ))}
-              </div>
+              <SkeletonGrid count={12} variant="wide" />
             ) : errors[type] ? (
               <ErrorState
                 message={errors[type]}
@@ -157,7 +153,7 @@ export function MealTabs() {
               />
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                <RecipeGrid variant="wide">
                   {(tabData[type] ?? []).map((hit, i) => (
                     <RecipeCard
                       key={hit.recipe.uri}
@@ -165,7 +161,7 @@ export function MealTabs() {
                       index={i}
                     />
                   ))}
-                </div>
+                </RecipeGrid>
                 <div className="mt-6 text-center">
                   <Link
                     href={`/recipes?mealType=${type}`}

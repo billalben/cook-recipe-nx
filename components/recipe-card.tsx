@@ -23,11 +23,15 @@ export function RecipeCard({ recipe, index = 0 }: RecipeCardProps) {
         href={`/detail/${recipeId}`}
         className="relative block aspect-square min-h-0 grow overflow-hidden"
       >
-        <img
-          src={image}
-          alt={title}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-        />
+        {image ? (
+          <img
+            src={image}
+            alt={title}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+          />
+        ) : (
+          <div aria-hidden className="absolute inset-0 bg-outline-variant" />
+        )}
       </Link>
 
       <div className="flex shrink-0 flex-col p-3">
