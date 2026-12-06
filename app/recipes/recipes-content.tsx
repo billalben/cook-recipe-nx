@@ -25,7 +25,7 @@ export function RecipesPageContent() {
 
   const paramsString = useMemo(() => {
     const params = sanitizeRecipeSearchParams(
-      new URLSearchParams(searchParams.toString())
+      new URLSearchParams(searchParams.toString()),
     ).params;
     params.set("type", "public");
     params.delete("field");
@@ -43,7 +43,7 @@ export function RecipesPageContent() {
   }, [searchParams]);
 
   return (
-    <div className="flex flex-col md:flex-row min-h-[calc(100vh-var(--header-height))]">
+    <div className="flex min-h-[calc(100vh-var(--header-height))] flex-col md:flex-row">
       <FilterBar />
       <RecipesGrid key={paramsString} paramsString={paramsString} />
     </div>
@@ -171,7 +171,7 @@ function RecipesGrid({ paramsString }: { paramsString: string }) {
           handleLoadMore();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     observer.observe(node);
@@ -180,12 +180,12 @@ function RecipesGrid({ paramsString }: { paramsString: string }) {
 
   return (
     <div className="flex-1 p-4 md:p-6">
-      <h2 className="font-display text-xl md:text-2xl text-on-surface mb-6">
+      <h2 className="mb-6 font-display text-xl text-on-surface md:text-2xl">
         All Recipes
       </h2>
 
       {!state.hasLoaded ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 12 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))}
@@ -193,12 +193,12 @@ function RecipesGrid({ paramsString }: { paramsString: string }) {
       ) : state.error ? (
         <ErrorState message={state.error} onRetry={handleRetry} />
       ) : state.recipes.length === 0 ? (
-        <p className="text-on-surface-variant text-center py-12">
+        <p className="py-12 text-center text-on-surface-variant">
           No recipes found. Try different filters.
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {state.recipes.map((hit, i) => (
               <RecipeCard
                 key={hit.recipe.uri}
@@ -212,7 +212,7 @@ function RecipesGrid({ paramsString }: { paramsString: string }) {
           </div>
 
           {state.loadingMore && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {Array.from({ length: 6 }).map((_, i) => (
                 <SkeletonCard key={i} />
               ))}
@@ -230,7 +230,7 @@ function RecipesGrid({ paramsString }: { paramsString: string }) {
           )}
 
           {!state.nextUrl && !state.loadMoreError && state.hasLoaded && (
-            <p className="text-center text-on-surface-variant py-8 text-sm">
+            <p className="py-8 text-center text-sm text-on-surface-variant">
               No more recipes to load.
             </p>
           )}

@@ -24,7 +24,7 @@ function MealTabsSkeleton() {
   return (
     <section className="py-8">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="flex gap-2 overflow-x-auto pb-3 mb-6">
+        <div className="mb-6 flex gap-2 overflow-x-auto pb-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
@@ -32,7 +32,7 @@ function MealTabsSkeleton() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {Array.from({ length: 12 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))}

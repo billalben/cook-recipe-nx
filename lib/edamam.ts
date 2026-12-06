@@ -35,7 +35,10 @@ function isRateLimited(status: number, message: string): boolean {
   return status === 429 || /limit/i.test(message);
 }
 
-function errorMessageFromBody(body: EdamamErrorBody | null, status: number): string {
+function errorMessageFromBody(
+  body: EdamamErrorBody | null,
+  status: number,
+): string {
   return (
     body?.message ||
     body?.errors?.[0]?.error ||
@@ -57,7 +60,7 @@ export function friendlyErrorMessage(message: string): string {
 
 async function fetchEdamamJson(
   queries?: URLSearchParams,
-  id?: string
+  id?: string,
 ): Promise<unknown> {
   const url = buildEdamamUrl(queries, id);
   const res = await fetch(url, {
@@ -67,14 +70,18 @@ async function fetchEdamamJson(
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as EdamamErrorBody | null;
     const message = errorMessageFromBody(body, res.status);
-    throw new EdamamError(message, res.status, isRateLimited(res.status, message));
+    throw new EdamamError(
+      message,
+      res.status,
+      isRateLimited(res.status, message),
+    );
   }
 
   return res.json();
 }
 
 export async function fetchEdamamList(
-  queries: URLSearchParams
+  queries: URLSearchParams,
 ): Promise<EdamamResponse> {
   const raw = await fetchEdamamJson(queries);
   const parsed = EdamamResponseSchema.safeParse(raw);

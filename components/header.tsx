@@ -11,7 +11,12 @@ const desktopLinks = [
 ];
 
 const mobileLinks = [
-  { href: "/recipes", label: "Recipes", icon: Search, match: ["/recipes", "/detail"] },
+  {
+    href: "/recipes",
+    label: "Recipes",
+    icon: Search,
+    match: ["/recipes", "/detail"],
+  },
   { href: "/", label: "Home", icon: UtensilsCrossed, match: ["/"] },
   { href: "/saved", label: "Saved", icon: Bookmark, match: ["/saved"] },
 ];
@@ -20,7 +25,7 @@ function isActive(pathname: string, match: string[]): boolean {
   return match.some((base) =>
     base === "/"
       ? pathname === "/"
-      : pathname === base || pathname.startsWith(`${base}/`)
+      : pathname === base || pathname.startsWith(`${base}/`),
   );
 }
 
@@ -30,10 +35,10 @@ export function Header() {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 bg-surface border-b border-outline h-[var(--header-height)] hidden md:flex items-center">
-        <div className="mx-auto w-full max-w-7xl flex items-center justify-between px-4">
+      <header className="fixed inset-x-0 top-0 z-50 hidden h-[var(--header-height)] items-center border-b border-outline bg-surface md:flex">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
-            <UtensilsCrossed className="w-7 h-7 text-primary" />
+            <UtensilsCrossed className="h-7 w-7 text-primary" />
             <span className="font-display text-xl text-on-surface">
               Cook.io
             </span>
@@ -44,7 +49,7 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                   isActive(pathname, link.match)
                     ? "bg-primary text-on-primary"
                     : "text-on-surface-variant hover:bg-outline-variant"
@@ -55,35 +60,37 @@ export function Header() {
             ))}
             <Link
               href="/saved"
-            className={`ml-2 px-4 py-2 rounded-full text-sm font-medium transition-colors inline-flex items-center gap-1.5 border ${
-              isActive(pathname, ["/saved"])
-                ? "bg-primary text-on-primary border-primary"
-                : "border-outline text-on-surface-variant hover:bg-outline-variant"
-            }`}
+              className={`ml-2 inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                isActive(pathname, ["/saved"])
+                  ? "border-primary bg-primary text-on-primary"
+                  : "border-outline text-on-surface-variant hover:bg-outline-variant"
+              }`}
             >
-              <Bookmark className="w-4 h-4" />
+              <Bookmark className="h-4 w-4" />
               Saved Recipes
             </Link>
           </nav>
 
           <button
             onClick={toggleTheme}
-            className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-outline-variant transition-colors"
+            className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-outline-variant"
             aria-label={
-              theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
             }
           >
             {theme === "dark" ? (
-              <Sun className="w-5 h-5 text-on-surface" />
+              <Sun className="h-5 w-5 text-on-surface" />
             ) : (
-              <Moon className="w-5 h-5 text-on-surface" />
+              <Moon className="h-5 w-5 text-on-surface" />
             )}
           </button>
         </div>
       </header>
 
-      <nav className="fixed bottom-0 inset-x-0 z-50 md:hidden bg-surface border-t border-outline h-[var(--mobile-nav-height)]">
-        <div className="grid grid-cols-3 h-full">
+      <nav className="fixed inset-x-0 bottom-0 z-50 h-[var(--mobile-nav-height)] border-t border-outline bg-surface md:hidden">
+        <div className="grid h-full grid-cols-3">
           {mobileLinks.map((link) => {
             const active = isActive(pathname, link.match);
             return (
@@ -91,12 +98,10 @@ export function Header() {
                 key={link.href}
                 href={link.href}
                 className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-                  active
-                    ? "text-primary"
-                    : "text-on-surface-variant"
+                  active ? "text-primary" : "text-on-surface-variant"
                 }`}
               >
-                <link.icon className="w-6 h-6" />
+                <link.icon className="h-6 w-6" />
                 <span className="text-xs font-medium">{link.label}</span>
               </Link>
             );

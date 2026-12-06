@@ -19,7 +19,7 @@ function getStoredRecipe(recipeId: string): CardRecipe | null {
 function storeRecipe(recipeId: string, recipe: CardRecipe) {
   window.localStorage.setItem(
     `cookio-recipe${recipeId}`,
-    JSON.stringify(recipe)
+    JSON.stringify(recipe),
   );
 }
 
@@ -44,13 +44,15 @@ export function SaveButton({ recipeId }: SaveButtonProps) {
   const isSaved = useSyncExternalStore(
     subscribe,
     () => !!getStoredRecipe(recipeId),
-    () => false
+    () => false,
   );
 
   const handleClick = useCallback(async () => {
     if (isSaved) {
       removeStoredRecipe(recipeId);
-      window.dispatchEvent(new CustomEvent("snackbar", { detail: "Removed from Recipe book" }));
+      window.dispatchEvent(
+        new CustomEvent("snackbar", { detail: "Removed from Recipe book" }),
+      );
       return;
     }
 
@@ -70,13 +72,15 @@ export function SaveButton({ recipeId }: SaveButtonProps) {
           cookingTime: recipe.totalTime,
         };
         storeRecipe(recipeId, cardRecipe);
-        window.dispatchEvent(new CustomEvent("snackbar", { detail: "Added to Recipe book" }));
+        window.dispatchEvent(
+          new CustomEvent("snackbar", { detail: "Added to Recipe book" }),
+        );
       }
     } catch (err) {
       window.dispatchEvent(
         new CustomEvent("snackbar", {
           detail: (err as Error).message || "Failed to save recipe",
-        })
+        }),
       );
     }
   }, [recipeId, isSaved]);
@@ -84,18 +88,17 @@ export function SaveButton({ recipeId }: SaveButtonProps) {
   return (
     <button
       onClick={handleClick}
-      className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-colors ${
+      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
         isSaved
-          ? "text-primary bg-primary-container"
+          ? "bg-primary-container text-primary"
           : "text-on-surface-variant hover:bg-outline-variant"
       }`}
       aria-pressed={isSaved}
-      aria-label={isSaved ? "Remove from saved recipes" : "Add to saved recipes"}
+      aria-label={
+        isSaved ? "Remove from saved recipes" : "Add to saved recipes"
+      }
     >
-      <Bookmark
-        className="w-4 h-4"
-        fill={isSaved ? "currentColor" : "none"}
-      />
+      <Bookmark className="h-4 w-4" fill={isSaved ? "currentColor" : "none"} />
     </button>
   );
 }

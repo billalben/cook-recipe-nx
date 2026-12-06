@@ -39,11 +39,11 @@ export function Accordion({
         onClick={handleToggle}
         aria-expanded={isExpanded}
         aria-controls={panelId}
-        className="w-full flex items-center justify-between py-3 text-sm font-medium text-on-surface hover:text-primary transition-colors"
+        className="flex w-full items-center justify-between py-3 text-sm font-medium text-on-surface transition-colors hover:text-primary"
       >
         {label}
         <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${
+          className={`h-4 w-4 transition-transform duration-200 ${
             isExpanded ? "rotate-180" : ""
           }`}
         />

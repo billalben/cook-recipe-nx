@@ -43,11 +43,11 @@ export function CuisineSliders() {
               body?.message ||
                 body?.errors?.[0]?.error ||
                 body?.error ||
-                `Request failed (${res.status})`
+                `Request failed (${res.status})`,
             );
           }
           return (await res.json()) as EdamamResponse;
-        })
+        }),
       );
 
       if (cancelled) return;
@@ -60,7 +60,8 @@ export function CuisineSliders() {
           results[label] = outcome.value;
         } else {
           results[label] = null;
-          firstError ??= (outcome.reason as Error)?.message || "Failed to load recipes";
+          firstError ??=
+            (outcome.reason as Error)?.message || "Failed to load recipes";
         }
       });
 
@@ -70,17 +71,19 @@ export function CuisineSliders() {
     }
 
     load();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [reloadKey]);
 
   const handleRetry = () => setReloadKey((key) => key + 1);
 
   return (
-    <section className="py-8 space-y-10">
+    <section className="space-y-10 py-8">
       {CUISINES.map((cuisine) => (
         <div key={cuisine.label}>
-          <div className="mx-auto max-w-7xl px-4 mb-4">
-            <h2 className="font-display text-xl md:text-2xl text-on-surface">
+          <div className="mx-auto mb-4 max-w-7xl px-4">
+            <h2 className="font-display text-xl text-on-surface md:text-2xl">
               Latest {cuisine.label} Recipes
             </h2>
           </div>
@@ -89,7 +92,10 @@ export function CuisineSliders() {
             {loading ? (
               <div className="flex gap-4 overflow-x-auto pb-4">
                 {Array.from({ length: 10 }).map((_, i) => (
-                  <div key={i} className="min-w-[180px] max-w-[200px] flex-shrink-0">
+                  <div
+                    key={i}
+                    className="max-w-[200px] min-w-[180px] flex-shrink-0"
+                  >
                     <SkeletonCard />
                   </div>
                 ))}
@@ -102,7 +108,7 @@ export function CuisineSliders() {
                   <div
                     key={hit.recipe.uri}
                     data-carousel-item
-                    className="min-w-[180px] max-w-[200px] flex-shrink-0"
+                    className="max-w-[200px] min-w-[180px] flex-shrink-0"
                   >
                     <RecipeCard
                       title={hit.recipe.label}
@@ -114,16 +120,16 @@ export function CuisineSliders() {
                 ))}
                 <div
                   data-carousel-item
-                  className="min-w-[180px] max-w-[200px] flex-shrink-0"
+                  className="max-w-[200px] min-w-[180px] flex-shrink-0"
                 >
                   <Link
                     href={`/recipes?cuisineType=${cuisine.type}`}
-                    className="h-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-outline hover:border-primary transition-colors p-6 gap-2"
+                    className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-outline p-6 transition-colors hover:border-primary"
                   >
                     <span className="text-sm font-medium text-on-surface">
                       Show More
                     </span>
-                    <ChevronRight className="w-5 h-5 text-on-surface-variant" />
+                    <ChevronRight className="h-5 w-5 text-on-surface-variant" />
                   </Link>
                 </div>
               </Carousel>

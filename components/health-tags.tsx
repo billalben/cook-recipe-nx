@@ -5,7 +5,7 @@ export function HealthTags() {
   return (
     <section className="py-8">
       <div className="mx-auto max-w-7xl px-4">
-        <h2 className="font-display text-xl md:text-2xl text-on-surface mb-6">
+        <h2 className="mb-6 font-display text-xl text-on-surface md:text-2xl">
           Browse by Health Preference
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -13,7 +13,7 @@ export function HealthTags() {
             <Link
               key={tag}
               href={`/recipes?health=${encodeURIComponent(tag)}`}
-              className="px-3.5 py-1.5 rounded-full text-xs font-medium border border-outline text-on-surface-variant hover:text-primary hover:border-primary transition-colors"
+              className="rounded-full border border-outline px-3.5 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:border-primary hover:text-primary"
             >
               {getTagLabel(tag)}
             </Link>

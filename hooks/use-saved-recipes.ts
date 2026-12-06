@@ -64,7 +64,11 @@ export function useSavedRecipes() {
     getSavedSnapshot,
     getServerSnapshot,
   );
-  const isClient = useSyncExternalStore(subscribeNoop, getIsClient, getIsServer);
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    getIsClient,
+    getIsServer,
+  );
 
   const refresh = useCallback(() => {
     snapshot = null;

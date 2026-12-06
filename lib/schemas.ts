@@ -88,7 +88,7 @@ export const EdamamResponseSchema = z
         entries.flatMap((entry) => {
           const result = CardHitSchema.safeParse(entry);
           return result.success ? [result.data] : [];
-        })
+        }),
       ),
   })
   .loose();

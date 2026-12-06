@@ -9,7 +9,13 @@ import { ErrorState } from "@/components/error-state";
 import { CARD_FIELDS, type Hit, type EdamamResponse } from "@/lib/types";
 import { normalizeMealType } from "@/lib/filter-validation";
 
-const MEAL_TYPES = ["Breakfast", "Lunch", "Dinner", "Snack", "Teatime"] as const;
+const MEAL_TYPES = [
+  "Breakfast",
+  "Lunch",
+  "Dinner",
+  "Snack",
+  "Teatime",
+] as const;
 const DEFAULT_MEAL_TYPE = "Breakfast";
 const MEAL_PARAM = "mealType";
 
@@ -20,7 +26,8 @@ export function MealTabs() {
 
   const param = normalizeMealType(searchParams.get(MEAL_PARAM));
   const activeTab =
-    MEAL_TYPES.find((type) => type.toLowerCase() === param) ?? DEFAULT_MEAL_TYPE;
+    MEAL_TYPES.find((type) => type.toLowerCase() === param) ??
+    DEFAULT_MEAL_TYPE;
 
   const idPrefix = useId();
   const tabId = (type: string) => `${idPrefix}-tab-${type.toLowerCase()}`;
@@ -59,7 +66,7 @@ export function MealTabs() {
             body?.message ||
               body?.errors?.[0]?.error ||
               body?.error ||
-              `Request failed (${res.status})`
+              `Request failed (${res.status})`,
           );
         }
         return res.json();
@@ -97,7 +104,7 @@ export function MealTabs() {
       params.set(MEAL_PARAM, mealType.toLowerCase());
       router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
-    [pathname, router, searchParams]
+    [pathname, router, searchParams],
   );
 
   const handleRetry = useCallback((mealType: string) => {
@@ -117,8 +124,10 @@ export function MealTabs() {
 
   const handleKeyDown = (e: React.KeyboardEvent, currentIndex: number) => {
     let targetIndex = currentIndex;
-    if (e.key === "ArrowRight") targetIndex = (currentIndex + 1) % MEAL_TYPES.length;
-    else if (e.key === "ArrowLeft") targetIndex = (currentIndex - 1 + MEAL_TYPES.length) % MEAL_TYPES.length;
+    if (e.key === "ArrowRight")
+      targetIndex = (currentIndex + 1) % MEAL_TYPES.length;
+    else if (e.key === "ArrowLeft")
+      targetIndex = (currentIndex - 1 + MEAL_TYPES.length) % MEAL_TYPES.length;
     else return;
     e.preventDefault();
     handleTabClick(MEAL_TYPES[targetIndex]);
@@ -130,7 +139,7 @@ export function MealTabs() {
     <section className="py-8">
       <div className="mx-auto max-w-7xl px-4">
         <div
-          className="flex gap-2 overflow-x-auto pb-3 mb-6"
+          className="mb-6 flex gap-2 overflow-x-auto pb-3"
           role="tablist"
           aria-label="Meal types"
         >
@@ -144,7 +153,7 @@ export function MealTabs() {
               tabIndex={activeTab === type ? 0 : -1}
               onClick={() => handleTabClick(type)}
               onKeyDown={(e) => handleKeyDown(e, i)}
-              className={`px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
                 activeTab === type
                   ? "bg-primary text-on-primary"
                   : "bg-outline-variant text-on-surface-variant hover:bg-outline"
@@ -165,7 +174,7 @@ export function MealTabs() {
             hidden={activeTab !== type}
           >
             {isTabLoading(type) ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
@@ -177,7 +186,7 @@ export function MealTabs() {
               />
             ) : (
               <>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                   {(tabData[type] ?? []).map((hit, i) => (
                     <RecipeCard
                       key={hit.recipe.uri}
@@ -192,7 +201,7 @@ export function MealTabs() {
                 <div className="mt-6 text-center">
                   <Link
                     href={`/recipes?mealType=${type.toLowerCase()}`}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-outline text-sm font-medium text-on-surface hover:bg-outline-variant transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full border border-outline px-6 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant"
                   >
                     Show more
                   </Link>

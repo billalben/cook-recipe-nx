@@ -9,14 +9,14 @@ import { isValidRecipeId } from "@/lib/filter-validation";
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
 
   if (!isValidRecipeId(id)) {
     return NextResponse.json(
       { error: "Recipe not found", rateLimited: false },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
@@ -26,7 +26,7 @@ export async function GET(
     if (!recipe) {
       return NextResponse.json(
         { error: "Recipe not found", rateLimited: false },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -34,14 +34,17 @@ export async function GET(
   } catch (err) {
     if (err instanceof EdamamError) {
       return NextResponse.json(
-        { error: friendlyErrorMessage(err.message), rateLimited: err.rateLimited },
-        { status: err.status }
+        {
+          error: friendlyErrorMessage(err.message),
+          rateLimited: err.rateLimited,
+        },
+        { status: err.status },
       );
     }
 
     return NextResponse.json(
       { error: "Internal server error", rateLimited: false },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

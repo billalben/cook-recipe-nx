@@ -45,7 +45,7 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
     <div className="mx-auto max-w-5xl">
       {banner.url && (
         <>
-          <figure className="w-full max-h-100 overflow-hidden relative aspect-4/3">
+          <figure className="relative aspect-4/3 max-h-100 w-full overflow-hidden">
             <button
               type="button"
               onClick={() => setIsOpen(true)}
@@ -59,7 +59,7 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <span className="absolute right-3 bottom-3 rounded-full bg-black/50 p-2 text-white transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
-                <Maximize2 className="w-4 h-4" />
+                <Maximize2 className="h-4 w-4" />
               </span>
             </button>
           </figure>
@@ -83,9 +83,9 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close image"
-                className="absolute top-4 right-4 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="absolute top-4 right-4 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
           </dialog>
@@ -93,62 +93,60 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
       )}
 
       <div className="p-4 md:p-8">
-        <div className="flex items-start justify-between gap-4 mb-3">
-          <h1 className="font-display text-2xl md:text-3xl text-on-surface">
+        <div className="mb-3 flex items-start justify-between gap-4">
+          <h1 className="font-display text-2xl text-on-surface md:text-3xl">
             {recipe.label ?? "Untitled"}
           </h1>
           <SaveButton recipeId={recipeId} />
         </div>
 
-        <p className="text-on-surface-variant mb-6">
+        <p className="mb-6 text-on-surface-variant">
           <span className="text-sm">by</span>{" "}
           <a
             href={recipe.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline font-medium"
+            className="font-medium text-primary hover:underline"
           >
             {recipe.source}
           </a>
         </p>
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <div className="bg-outline-variant/60 rounded-xl p-4 text-center transition-colors hover:bg-outline-variant">
+        <div className="mb-8 grid grid-cols-3 gap-4">
+          <div className="rounded-xl bg-outline-variant/60 p-4 text-center transition-colors hover:bg-outline-variant">
             <div className="text-2xl font-bold text-on-surface">
               {recipe.ingredientLines?.length ??
                 recipe.ingredients?.length ??
                 0}
             </div>
-            <div className="text-xs text-on-surface-variant mt-1">
+            <div className="mt-1 text-xs text-on-surface-variant">
               Ingredients
             </div>
           </div>
-          <div className="bg-outline-variant/60 rounded-xl p-4 text-center transition-colors hover:bg-outline-variant">
+          <div className="rounded-xl bg-outline-variant/60 p-4 text-center transition-colors hover:bg-outline-variant">
             <div className="flex items-center justify-center gap-1 text-2xl font-bold text-on-surface">
-              <Clock className="w-5 h-5" />
+              <Clock className="h-5 w-5" />
               <span>{time || "<1"}</span>
             </div>
-            <div className="text-xs text-on-surface-variant mt-1">
+            <div className="mt-1 text-xs text-on-surface-variant">
               {timeUnit}
             </div>
           </div>
-          <div className="bg-outline-variant/60 rounded-xl p-4 text-center transition-colors hover:bg-outline-variant">
+          <div className="rounded-xl bg-outline-variant/60 p-4 text-center transition-colors hover:bg-outline-variant">
             <div className="text-2xl font-bold text-on-surface">
               {Math.floor(recipe.calories)}
             </div>
-            <div className="text-xs text-on-surface-variant mt-1">
-              Calories
-            </div>
+            <div className="mt-1 text-xs text-on-surface-variant">Calories</div>
           </div>
         </div>
 
         {tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-8">
+          <div className="mb-8 flex flex-wrap gap-2">
             {tags.map((tag) => (
               <Link
                 key={tag}
                 href={`/recipes?${getTagType(tag)}=${encodeURIComponent(tag.toLowerCase())}`}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors"
+                className="rounded-full bg-primary-container px-3.5 py-1.5 text-xs font-medium text-on-primary-container transition-colors hover:bg-primary hover:text-on-primary"
               >
                 {tag}
               </Link>
@@ -156,7 +154,7 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
           </div>
         )}
 
-        <h2 className="font-display text-lg text-on-surface mb-4">
+        <h2 className="mb-4 font-display text-lg text-on-surface">
           Ingredients
           <span className="ml-2 text-sm font-normal text-on-surface-variant">
             for {recipe.yield} Servings
@@ -166,11 +164,8 @@ export function DetailContent({ recipe, recipeId }: DetailContentProps) {
         {recipe.ingredientLines && recipe.ingredientLines.length > 0 ? (
           <ul className="space-y-2">
             {recipe.ingredientLines.map((line, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-2 text-on-surface"
-              >
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+              <li key={i} className="flex items-start gap-2 text-on-surface">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 {line}
               </li>
             ))}

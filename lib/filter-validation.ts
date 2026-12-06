@@ -4,13 +4,13 @@ const ALLOWED_VALUES = new Map<string, Set<string>>(
   FILTER_DATA.map((section) => [
     section.key,
     new Set(section.options.map((option) => option.value)),
-  ])
+  ]),
 );
 
 const RADIO_KEYS = new Set(
   FILTER_DATA.filter((section) => section.type === "radio").map(
-    (section) => section.key
-  )
+    (section) => section.key,
+  ),
 );
 
 export const MAX_QUERY_LENGTH = 100;
@@ -34,7 +34,7 @@ export function isRadioFilterKey(key: string): boolean {
 
 export function normalizeFilterValue(
   key: string,
-  value: string
+  value: string,
 ): string | null {
   const allowed = ALLOWED_VALUES.get(key);
   if (!allowed) return null;
@@ -44,7 +44,9 @@ export function normalizeFilterValue(
   return allowed.has(normalized) ? normalized : null;
 }
 
-export function normalizeMealType(value: string | null | undefined): string | null {
+export function normalizeMealType(
+  value: string | null | undefined,
+): string | null {
   if (!value) return null;
   const lower = value.toLowerCase();
   return (MEAL_TABS as readonly string[]).includes(lower) ? lower : null;
@@ -72,7 +74,9 @@ function isValidContinuation(value: string): boolean {
   );
 }
 
-export function sanitizeRecipeSearchParams(input: URLSearchParams): SanitizeResult {
+export function sanitizeRecipeSearchParams(
+  input: URLSearchParams,
+): SanitizeResult {
   const output = new URLSearchParams();
   const seen = new Map<string, Set<string>>();
   const entries = [...input.entries()];
@@ -122,7 +126,9 @@ export function sanitizeRecipeSearchParams(input: URLSearchParams): SanitizeResu
   return { params: output, changed };
 }
 
-export function sanitizeApiSearchParams(input: URLSearchParams): URLSearchParams {
+export function sanitizeApiSearchParams(
+  input: URLSearchParams,
+): URLSearchParams {
   const { params: validated } = sanitizeRecipeSearchParams(input);
   const output = new URLSearchParams(validated);
 

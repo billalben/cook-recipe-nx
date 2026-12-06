@@ -14,7 +14,10 @@ import { useRouter, type ReadonlyURLSearchParams } from "next/navigation";
 import { Search, X, Filter } from "lucide-react";
 import { Accordion } from "@/components/accordion";
 import { FILTER_DATA } from "@/lib/filter-data";
-import { isRadioFilterKey, normalizeFilterValue } from "@/lib/filter-validation";
+import {
+  isRadioFilterKey,
+  normalizeFilterValue,
+} from "@/lib/filter-validation";
 
 interface FilterBarInnerProps {
   initialSearchParams: ReadonlyURLSearchParams;
@@ -37,9 +40,7 @@ interface FilterPanelBodyProps {
   onClose?: () => void;
 }
 
-function parseCheckedValues(
-  params: URLSearchParams
-): Record<string, string[]> {
+function parseCheckedValues(params: URLSearchParams): Record<string, string[]> {
   const values: Record<string, string[]> = {};
   for (const [key, value] of params.entries()) {
     const canonical = normalizeFilterValue(key, value);
@@ -67,8 +68,8 @@ function FilterPanelBody({
   onClose,
 }: FilterPanelBodyProps) {
   return (
-    <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-center justify-between p-4 border-b border-outline">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center justify-between border-b border-outline p-4">
         <h3 id={headingId} className="font-medium text-on-surface">
           Filters
         </h3>
@@ -77,24 +78,24 @@ function FilterPanelBody({
             type="button"
             onClick={onClose}
             aria-label="Close filters"
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-outline-variant"
+            className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-outline-variant"
           >
-            <X className="w-5 h-5 text-on-surface" />
+            <X className="h-5 w-5 text-on-surface" />
           </button>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
         <form onSubmit={onSearchSubmit} className="mb-4">
-          <div className="flex items-center rounded-lg border border-outline overflow-hidden">
-            <Search className="w-4 h-4 text-on-surface-variant ml-3" />
+          <div className="flex items-center overflow-hidden rounded-lg border border-outline">
+            <Search className="ml-3 h-4 w-4 text-on-surface-variant" />
             <input
               type="search"
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label="Search recipes"
               placeholder="Search recipes..."
-              className="flex-1 py-2.5 px-3 text-sm bg-transparent outline-none text-on-surface placeholder:text-on-surface-variant"
+              className="flex-1 bg-transparent px-3 py-2.5 text-sm text-on-surface outline-none placeholder:text-on-surface-variant"
             />
           </div>
         </form>
@@ -109,12 +110,12 @@ function FilterPanelBody({
             <div className="space-y-1.5">
               {section.options.map((opt) => {
                 const checked = (checkedValues[section.key] ?? []).includes(
-                  opt.value
+                  opt.value,
                 );
                 return (
                   <label
                     key={opt.value}
-                    className={`flex items-center gap-2.5 px-2 py-1.5 rounded cursor-pointer hover:bg-outline-variant transition-colors text-sm text-on-surface ${
+                    className={`flex cursor-pointer items-center gap-2.5 rounded px-2 py-1.5 text-sm text-on-surface transition-colors hover:bg-outline-variant ${
                       checked ? "text-primary" : ""
                     }`}
                   >
@@ -124,7 +125,11 @@ function FilterPanelBody({
                       value={opt.value}
                       checked={checked}
                       onChange={() =>
-                        onCheck(section.key, opt.value, section.type === "checkbox")
+                        onCheck(
+                          section.key,
+                          opt.value,
+                          section.type === "checkbox",
+                        )
                       }
                       className="accent-primary"
                     />
@@ -137,21 +142,23 @@ function FilterPanelBody({
         ))}
       </div>
 
-      <div className="flex gap-3 p-4 border-t border-outline">
+      <div className="flex gap-3 border-t border-outline p-4">
         <button
           type="button"
           onClick={onClear}
-          className="flex-1 py-2.5 rounded-full border border-outline text-sm font-medium text-on-surface hover:bg-outline-variant transition-colors"
+          className="flex-1 rounded-full border border-outline py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant"
         >
           Clear
         </button>
         <button
           type="button"
           onClick={onApply}
-          className="flex-1 py-2.5 rounded-full bg-primary text-white text-sm font-medium hover:bg-orange-600 transition-colors"
+          className="flex-1 rounded-full bg-primary py-2.5 text-sm font-medium text-white transition-colors hover:bg-orange-600"
         >
           Apply
-          {activeCount > 0 && <span className="ml-1.5 text-xs">({activeCount})</span>}
+          {activeCount > 0 && (
+            <span className="ml-1.5 text-xs">({activeCount})</span>
+          )}
         </button>
       </div>
     </div>
@@ -165,9 +172,11 @@ export function FilterBarInner({
 }: FilterBarInnerProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [searchValue, setSearchValue] = useState(initialSearchParams.get("q") ?? "");
+  const [searchValue, setSearchValue] = useState(
+    initialSearchParams.get("q") ?? "",
+  );
   const [checkedValues, setCheckedValues] = useState<Record<string, string[]>>(
-    () => parseCheckedValues(initialSearchParams)
+    () => parseCheckedValues(initialSearchParams),
   );
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingId = useId();
@@ -183,8 +192,12 @@ export function FilterBarInner({
   }, [isOpen]);
 
   const activeCount = useMemo(
-    () => Object.values(checkedValues).reduce((sum, values) => sum + values.length, 0),
-    [checkedValues]
+    () =>
+      Object.values(checkedValues).reduce(
+        (sum, values) => sum + values.length,
+        0,
+      ),
+    [checkedValues],
   );
 
   const handleApply = useCallback(() => {
@@ -224,7 +237,7 @@ export function FilterBarInner({
         return { ...prev, [filterKey]: updated };
       });
     },
-    []
+    [],
   );
 
   const handleBackdropClick = (e: MouseEvent<HTMLDialogElement>) => {
@@ -250,20 +263,20 @@ export function FilterBarInner({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-[calc(var(--mobile-nav-height)+16px)] right-4 z-30 md:hidden w-12 h-12 rounded-full bg-primary text-white shadow-lg flex items-center justify-center transition-transform hover:scale-105 ${
+        className={`fixed right-4 bottom-[calc(var(--mobile-nav-height)+16px)] z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:scale-105 md:hidden ${
           isOpen ? "scale-0" : "scale-100"
         }`}
         aria-label="Open filters"
       >
-        <Filter className="w-5 h-5" />
+        <Filter className="h-5 w-5" />
         {activeCount > 0 && (
-          <span className="absolute -top-1 -right-1 w-5 h-5 bg-white text-primary rounded-full text-xs font-bold flex items-center justify-center">
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-primary">
             {activeCount}
           </span>
         )}
       </button>
 
-      <aside className="hidden md:flex md:sticky md:top-[var(--header-height)] md:h-[calc(100vh-var(--header-height))] md:w-[300px] lg:w-[340px] shrink-0 flex-col border-r border-outline bg-surface">
+      <aside className="hidden shrink-0 flex-col border-r border-outline bg-surface md:sticky md:top-[var(--header-height)] md:flex md:h-[calc(100vh-var(--header-height))] md:w-[300px] lg:w-[340px]">
         <FilterPanelBody {...panelProps} />
       </aside>
 
@@ -272,7 +285,7 @@ export function FilterBarInner({
         aria-labelledby={headingId}
         onClose={() => setIsOpen(false)}
         onClick={handleBackdropClick}
-        className="m-0 ml-auto h-full max-h-none w-[min(100%,400px)] max-w-none border-y-0 border-r-0 border-l border-outline bg-surface p-0 open:flex flex-col md:hidden"
+        className="m-0 ml-auto h-full max-h-none w-[min(100%,400px)] max-w-none flex-col border-y-0 border-r-0 border-l border-outline bg-surface p-0 open:flex md:hidden"
       >
         <FilterPanelBody {...panelProps} onClose={() => setIsOpen(false)} />
       </dialog>

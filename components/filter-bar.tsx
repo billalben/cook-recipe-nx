@@ -15,7 +15,7 @@ export function FilterBar() {
 
 function FilterBarShell() {
   return (
-    <aside className="hidden md:block w-[300px] lg:w-[340px] shrink-0 border-r border-outline md:min-h-[calc(100vh-var(--header-height))]" />
+    <aside className="hidden w-[300px] shrink-0 border-r border-outline md:block md:min-h-[calc(100vh-var(--header-height))] lg:w-[340px]" />
   );
 }
 

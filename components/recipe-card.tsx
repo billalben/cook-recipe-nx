@@ -23,12 +23,12 @@ export function RecipeCard({
 
   return (
     <div
-      className="card flex flex-col h-full bg-surface rounded-xl overflow-hidden border border-outline transition-shadow hover:shadow-lg animate-fade-in"
+      className="card animate-fade-in flex h-full flex-col overflow-hidden rounded-xl border border-outline bg-surface transition-shadow hover:shadow-lg"
       style={{ animationDelay: `${100 * index}ms` }}
     >
       <Link
         href={`/detail/${recipeId}`}
-        className="relative block grow aspect-square min-h-0 overflow-hidden"
+        className="relative block aspect-square min-h-0 grow overflow-hidden"
       >
         <img
           src={image}
@@ -37,11 +37,11 @@ export function RecipeCard({
         />
       </Link>
 
-      <div className="p-3 flex flex-col shrink-0">
-        <h3 className="text-sm font-medium leading-snug line-clamp-2 mb-2 min-h-10">
+      <div className="flex shrink-0 flex-col p-3">
+        <h3 className="mb-2 line-clamp-2 min-h-10 text-sm leading-snug font-medium">
           <Link
             href={`/detail/${recipeId}`}
-            className="text-on-surface hover:text-primary transition-colors"
+            className="text-on-surface transition-colors hover:text-primary"
           >
             {title ?? "Untitled"}
           </Link>
@@ -49,7 +49,7 @@ export function RecipeCard({
 
         <div className="mt-auto flex items-center justify-between">
           <div className="flex items-center gap-1 text-xs text-on-surface-variant">
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="h-3.5 w-3.5" />
             <span>
               {time || "<1"} {timeUnit}
             </span>

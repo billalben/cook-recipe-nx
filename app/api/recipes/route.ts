@@ -23,14 +23,17 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     if (err instanceof EdamamError) {
       return NextResponse.json(
-        { error: friendlyErrorMessage(err.message), rateLimited: err.rateLimited },
-        { status: err.status }
+        {
+          error: friendlyErrorMessage(err.message),
+          rateLimited: err.rateLimited,
+        },
+        { status: err.status },
       );
     }
 
     return NextResponse.json(
       { error: "Internal server error", rateLimited: false },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

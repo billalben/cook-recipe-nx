@@ -28,15 +28,15 @@ The Edamam credentials live exclusively on the server. Every browser request is 
 
 ## Tech Stack
 
-| Category | Technology |
-| --- | --- |
-| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Components, Route Handlers) |
-| UI | [React 19](https://react.dev) |
-| Language | [TypeScript 5](https://www.typescriptlang.org) (strict mode) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com) (CSS-first `@theme` tokens) |
-| Validation | [Zod v4](https://zod.dev) |
-| Icons | [lucide-react](https://lucide.dev) |
-| Tooling | ESLint 9 (flat config), pnpm |
+| Category   | Technology                                                                       |
+| ---------- | -------------------------------------------------------------------------------- |
+| Framework  | [Next.js 16](https://nextjs.org) (App Router, Server Components, Route Handlers) |
+| UI         | [React 19](https://react.dev)                                                    |
+| Language   | [TypeScript 5](https://www.typescriptlang.org) (strict mode)                     |
+| Styling    | [Tailwind CSS v4](https://tailwindcss.com) (CSS-first `@theme` tokens)           |
+| Validation | [Zod v4](https://zod.dev)                                                        |
+| Icons      | [lucide-react](https://lucide.dev)                                               |
+| Tooling    | ESLint 9 (flat config), pnpm                                                     |
 
 ## Architecture
 
@@ -98,20 +98,20 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Create a `.env` file in the project root. Free credentials are available from the [Edamam Developer Portal](https://developer.edamam.com/).
 
-| Variable | Description |
-| --- | --- |
-| `EDAMAM_APP_ID` | Your Edamam application ID |
-| `EDAMAM_APP_KEY` | Your Edamam application key |
+| Variable          | Description                                                              |
+| ----------------- | ------------------------------------------------------------------------ |
+| `EDAMAM_APP_ID`   | Your Edamam application ID                                               |
+| `EDAMAM_APP_KEY`  | Your Edamam application key                                              |
 | `EDAMAM_BASE_URL` | Edamam Recipe API base URL, e.g. `https://api.edamam.com/api/recipes/v2` |
 
 ## Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the development server |
-| `pnpm build` | Create a production build |
-| `pnpm start` | Run the production build |
-| `pnpm lint` | Run ESLint |
+| Command      | Description                  |
+| ------------ | ---------------------------- |
+| `pnpm dev`   | Start the development server |
+| `pnpm build` | Create a production build    |
+| `pnpm start` | Run the production build     |
+| `pnpm lint`  | Run ESLint                   |
 
 ## Technical Highlights
 

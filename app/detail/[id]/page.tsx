@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EdamamError, fetchEdamamDetail, friendlyErrorMessage } from "@/lib/edamam";
+import {
+  EdamamError,
+  fetchEdamamDetail,
+  friendlyErrorMessage,
+} from "@/lib/edamam";
 import { isValidRecipeId } from "@/lib/filter-validation";
 import { getBestImage } from "@/lib/utils";
 import { ErrorState } from "@/components/error-state";
