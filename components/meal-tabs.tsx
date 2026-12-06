@@ -8,15 +8,9 @@ import { SkeletonCard } from "@/components/skeleton-card";
 import { ErrorState } from "@/components/error-state";
 import { CARD_FIELDS, type Hit, type EdamamResponse } from "@/lib/types";
 import { normalizeMealType } from "@/lib/filter-validation";
+import { MEAL_TYPES, type MealType } from "@/lib/filter-data";
 
-const MEAL_TYPES = [
-  "Breakfast",
-  "Lunch",
-  "Dinner",
-  "Snack",
-  "Teatime",
-] as const;
-const DEFAULT_MEAL_TYPE = "Breakfast";
+const DEFAULT_MEAL_TYPE: MealType = "breakfast";
 const MEAL_PARAM = "mealType";
 
 export function MealTabs() {
@@ -25,13 +19,11 @@ export function MealTabs() {
   const searchParams = useSearchParams();
 
   const param = normalizeMealType(searchParams.get(MEAL_PARAM));
-  const activeTab =
-    MEAL_TYPES.find((type) => type.toLowerCase() === param) ??
-    DEFAULT_MEAL_TYPE;
+  const activeTab = param ?? DEFAULT_MEAL_TYPE;
 
   const idPrefix = useId();
-  const tabId = (type: string) => `${idPrefix}-tab-${type.toLowerCase()}`;
-  const panelId = (type: string) => `${idPrefix}-panel-${type.toLowerCase()}`;
+  const tabId = (type: string) => `${idPrefix}-tab-${type}`;
+  const panelId = (type: string) => `${idPrefix}-panel-${type}`;
 
   const [tabData, setTabData] = useState<Record<string, Hit[]>>({});
   const [loadedTabs, setLoadedTabs] = useState<Set<string>>(() => new Set());
@@ -39,12 +31,12 @@ export function MealTabs() {
 
   useEffect(() => {
     const canonical = new URLSearchParams();
-    canonical.set(MEAL_PARAM, param ?? DEFAULT_MEAL_TYPE.toLowerCase());
+    canonical.set(MEAL_PARAM, activeTab);
 
     if (searchParams.toString() !== canonical.toString()) {
       router.replace(`${pathname}?${canonical.toString()}`, { scroll: false });
     }
-  }, [param, pathname, router, searchParams]);
+  }, [activeTab, pathname, router, searchParams]);
 
   useEffect(() => {
     if (loadedTabs.has(activeTab)) return;
@@ -52,7 +44,7 @@ export function MealTabs() {
 
     const params = new URLSearchParams({
       type: "public",
-      mealType: activeTab.toLowerCase(),
+      mealType: activeTab,
     });
     for (const field of CARD_FIELDS) {
       params.append("field", field);
@@ -99,15 +91,15 @@ export function MealTabs() {
   }, [activeTab, loadedTabs]);
 
   const handleTabClick = useCallback(
-    (mealType: string) => {
+    (mealType: MealType) => {
       const params = new URLSearchParams(searchParams.toString());
-      params.set(MEAL_PARAM, mealType.toLowerCase());
+      params.set(MEAL_PARAM, mealType);
       router.push(`${pathname}?${params.toString()}`, { scroll: false });
     },
     [pathname, router, searchParams],
   );
 
-  const handleRetry = useCallback((mealType: string) => {
+  const handleRetry = useCallback((mealType: MealType) => {
     setErrors((prev) => {
       if (!prev[mealType]) return prev;
       const next = { ...prev };
@@ -130,10 +122,10 @@ export function MealTabs() {
       targetIndex = (currentIndex - 1 + MEAL_TYPES.length) % MEAL_TYPES.length;
     else return;
     e.preventDefault();
-    handleTabClick(MEAL_TYPES[targetIndex]);
+    handleTabClick(MEAL_TYPES[targetIndex].value);
   };
 
-  const isTabLoading = (mealType: string) => !loadedTabs.has(mealType);
+  const isTabLoading = (mealType: MealType) => !loadedTabs.has(mealType);
 
   return (
     <section className="py-8">
@@ -143,7 +135,7 @@ export function MealTabs() {
           role="tablist"
           aria-label="Meal types"
         >
-          {MEAL_TYPES.map((type, i) => (
+          {MEAL_TYPES.map(({ value: type, label }, i) => (
             <button
               key={type}
               id={tabId(type)}
@@ -159,12 +151,12 @@ export function MealTabs() {
                   : "bg-outline-variant text-on-surface-variant hover:bg-outline"
               }`}
             >
-              {type}
+              {label}
             </button>
           ))}
         </div>
 
-        {MEAL_TYPES.map((type) => (
+        {MEAL_TYPES.map(({ value: type }) => (
           <div
             key={type}
             id={panelId(type)}
@@ -200,7 +192,7 @@ export function MealTabs() {
                 </div>
                 <div className="mt-6 text-center">
                   <Link
-                    href={`/recipes?mealType=${type.toLowerCase()}`}
+                    href={`/recipes?mealType=${type}`}
                     className="inline-flex items-center gap-2 rounded-full border border-outline px-6 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant"
                   >
                     Show more

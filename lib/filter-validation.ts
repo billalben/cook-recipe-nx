@@ -1,4 +1,8 @@
-import { FILTER_DATA } from "@/lib/filter-data";
+import {
+  FILTER_DATA,
+  MEAL_TYPE_VALUES,
+  type MealType,
+} from "@/lib/filter-data";
 
 const ALLOWED_VALUES = new Map<string, Set<string>>(
   FILTER_DATA.map((section) => [
@@ -7,21 +11,13 @@ const ALLOWED_VALUES = new Map<string, Set<string>>(
   ]),
 );
 
-const RADIO_KEYS = new Set(
+const RADIO_KEYS = new Set<string>(
   FILTER_DATA.filter((section) => section.type === "radio").map(
     (section) => section.key,
   ),
 );
 
 export const MAX_QUERY_LENGTH = 100;
-
-export const MEAL_TABS = [
-  "breakfast",
-  "lunch",
-  "dinner",
-  "snack",
-  "teatime",
-] as const;
 
 export interface SanitizeResult {
   params: URLSearchParams;
@@ -46,10 +42,10 @@ export function normalizeFilterValue(
 
 export function normalizeMealType(
   value: string | null | undefined,
-): string | null {
+): MealType | null {
   if (!value) return null;
   const lower = value.toLowerCase();
-  return (MEAL_TABS as readonly string[]).includes(lower) ? lower : null;
+  return MEAL_TYPE_VALUES.find((meal) => meal === lower) ?? null;
 }
 
 export function isValidRecipeId(id: string): boolean {

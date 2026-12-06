@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HEALTH_TAGS, getTagLabel } from "@/lib/filter-data";
+import { PREFERENCE_TAGS, getFilterLabel } from "@/lib/filter-data";
 
 export function HealthTags() {
   return (
@@ -9,13 +9,13 @@ export function HealthTags() {
           Browse by Health Preference
         </h2>
         <div className="flex flex-wrap gap-2">
-          {HEALTH_TAGS.map((tag) => (
+          {PREFERENCE_TAGS.map((tag) => (
             <Link
-              key={tag}
-              href={`/recipes?health=${encodeURIComponent(tag)}`}
+              key={`${tag.key}:${tag.value}`}
+              href={`/recipes?${tag.key}=${encodeURIComponent(tag.value)}`}
               className="rounded-full border border-outline px-3.5 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:border-primary hover:text-primary"
             >
-              {getTagLabel(tag)}
+              {getFilterLabel(tag.key, tag.value)}
             </Link>
           ))}
         </div>
