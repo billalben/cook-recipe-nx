@@ -2,8 +2,8 @@
 
 import { Suspense, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { FILTER_DATA } from "@/lib/filter-data";
-import { FilterBarInner } from "./filter-bar-inner";
+import { FILTER_DATA } from "@/features/filters/filter-data";
+import { FilterBarInner } from "@/features/filters/components/filter-bar-inner";
 
 export function FilterBar() {
   return (
@@ -15,7 +15,7 @@ export function FilterBar() {
 
 function FilterBarShell() {
   return (
-    <aside className="hidden md:block w-[300px] lg:w-[340px] shrink-0 border-r border-outline md:min-h-[calc(100vh-var(--header-height))]" />
+    <aside className="hidden w-[300px] shrink-0 border-r border-outline md:block md:min-h-[calc(100vh-var(--header-height))] lg:w-[340px]" />
   );
 }
 

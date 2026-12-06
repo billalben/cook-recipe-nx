@@ -3,27 +3,27 @@ import { UtensilsCrossed } from "lucide-react";
 
 export default function RecipeNotFound() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-20 flex flex-col items-center text-center gap-4">
-      <div className="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
-        <UtensilsCrossed className="w-7 h-7" />
+    <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 px-4 py-20 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+        <UtensilsCrossed className="h-7 w-7" />
       </div>
       <h1 className="font-display text-2xl text-on-surface">
         This recipe doesn&apos;t exist
       </h1>
-      <p className="text-sm text-on-surface-variant max-w-sm">
+      <p className="max-w-sm text-sm text-on-surface-variant">
         We couldn&apos;t find the recipe you were looking for. It may have been
         removed or the link could be incorrect.
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/recipes"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-medium hover:bg-primary/90 transition-colors"
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90"
         >
           Browse recipes
         </Link>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-outline text-on-surface text-sm font-medium hover:bg-outline-variant transition-colors"
+          className="inline-flex items-center gap-2 rounded-full border border-outline px-5 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-outline-variant"
         >
           Back to home
         </Link>

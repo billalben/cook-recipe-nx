@@ -1,19 +1,34 @@
-export interface FilterSection {
-  key: string;
-  label: string;
-  type: "radio" | "checkbox";
-  options: { value: string; label: string }[];
+export interface FilterOption {
+  readonly value: string;
+  readonly label: string;
 }
 
-export const DEFAULT_MEAL_TYPES = [
-  "breakfast",
-  "dinner",
-  "lunch",
-  "snack",
-  "teatime",
-];
+export interface FilterSection {
+  readonly key: string;
+  readonly label: string;
+  readonly type: "radio" | "checkbox";
+  readonly options: readonly FilterOption[];
+}
 
-export const FILTER_DATA: FilterSection[] = [
+/** Meal types in display order (home tabs, sidebar filter, defaults). */
+export const MEAL_TYPES = [
+  { value: "breakfast", label: "Breakfast" },
+  { value: "lunch", label: "Lunch" },
+  { value: "dinner", label: "Dinner" },
+  { value: "snack", label: "Snack" },
+  { value: "teatime", label: "Teatime" },
+] as const satisfies readonly FilterOption[];
+
+export type MealType = (typeof MEAL_TYPES)[number]["value"];
+
+export const MEAL_TYPE_VALUES: readonly MealType[] = MEAL_TYPES.map(
+  (meal) => meal.value,
+);
+
+/** Meal types queried behind the scenes when no filter is selected. */
+export const DEFAULT_MEAL_TYPES = MEAL_TYPE_VALUES;
+
+export const FILTER_DATA = [
   {
     key: "time",
     label: "Cooking Time",
@@ -111,13 +126,7 @@ export const FILTER_DATA: FilterSection[] = [
     key: "mealType",
     label: "Meal Type",
     type: "checkbox",
-    options: [
-      { value: "breakfast", label: "Breakfast" },
-      { value: "dinner", label: "Dinner" },
-      { value: "lunch", label: "Lunch" },
-      { value: "snack", label: "Snack" },
-      { value: "teatime", label: "Teatime" },
-    ],
+    options: MEAL_TYPES,
   },
   {
     key: "dishType",
@@ -178,52 +187,83 @@ export const FILTER_DATA: FilterSection[] = [
       { value: "world", label: "World" },
     ],
   },
+] as const satisfies readonly FilterSection[];
+
+export type FilterKey = (typeof FILTER_DATA)[number]["key"];
+
+type OptionValueOf<K extends FilterKey> = Extract<
+  (typeof FILTER_DATA)[number],
+  { key: K }
+>["options"][number]["value"];
+
+export type HealthLabel = OptionValueOf<"health">;
+export type DietLabel = OptionValueOf<"diet">;
+
+/** URL params that count as an active filter on `/recipes`. */
+export const FILTER_KEYS: readonly string[] = [
+  ...FILTER_DATA.map((section) => section.key),
+  "q",
 ];
 
-export const FILTER_KEYS = [...FILTER_DATA.map((section) => section.key), "q"];
+/** A home-page preference tag; each links to `/recipes?<key>=<value>`. */
+export type PreferenceTag =
+  { key: "health"; value: HealthLabel } | { key: "diet"; value: DietLabel };
 
-export const HEALTH_TAGS = [
-  "vegetarian",
-  "vegan",
-  "gluten-free",
-  "dairy-free",
-  "keto-friendly",
-  "paleo",
-  "kosher",
-  "pescatarian",
-  "low-sugar",
-  "low-fat",
-  "low-carb",
-  "high-protein",
-  "high-fiber",
-  "low-sodium",
-  "sugar-conscious",
-  "no-oil-added",
-  "immuno-supportive",
-  "mediterranean",
-  "dash",
-  "egg-free",
-  "fish-free",
-  "shellfish-free",
-  "peanut-free",
-  "tree-nut-free",
-  "soy-free",
-  "wheat-free",
-  "red-meat-free",
-  "pork-free",
-  "fodmap-free",
-  "kidney-friendly",
-  "low-potassium",
-  "alcohol-free",
-  "celery-free",
-  "crustacean-free",
-  "mollusk-free",
-  "mustard-free",
-  "sesame-free",
-  "sulfite-free",
-  "lupine-free",
+/** Curated order of preference tags shown on the home page. */
+export const PREFERENCE_TAGS: readonly PreferenceTag[] = [
+  { key: "health", value: "vegetarian" },
+  { key: "health", value: "vegan" },
+  { key: "health", value: "gluten-free" },
+  { key: "health", value: "dairy-free" },
+  { key: "health", value: "keto-friendly" },
+  { key: "health", value: "paleo" },
+  { key: "health", value: "kosher" },
+  { key: "health", value: "pescatarian" },
+  { key: "health", value: "low-sugar" },
+  { key: "diet", value: "low-fat" },
+  { key: "diet", value: "low-carb" },
+  { key: "diet", value: "high-protein" },
+  { key: "diet", value: "high-fiber" },
+  { key: "diet", value: "low-sodium" },
+  { key: "health", value: "sugar-conscious" },
+  { key: "health", value: "no-oil-added" },
+  { key: "health", value: "immuno-supportive" },
+  { key: "health", value: "mediterranean" },
+  { key: "health", value: "dash" },
+  { key: "health", value: "egg-free" },
+  { key: "health", value: "fish-free" },
+  { key: "health", value: "shellfish-free" },
+  { key: "health", value: "peanut-free" },
+  { key: "health", value: "tree-nut-free" },
+  { key: "health", value: "soy-free" },
+  { key: "health", value: "wheat-free" },
+  { key: "health", value: "red-meat-free" },
+  { key: "health", value: "pork-free" },
+  { key: "health", value: "fodmap-free" },
+  { key: "health", value: "kidney-friendly" },
+  { key: "health", value: "low-potassium" },
+  { key: "health", value: "alcohol-free" },
+  { key: "health", value: "celery-free" },
+  { key: "health", value: "crustacean-free" },
+  { key: "health", value: "mollusk-free" },
+  { key: "health", value: "mustard-free" },
+  { key: "health", value: "sesame-free" },
+  { key: "health", value: "sulfite-free" },
+  { key: "health", value: "lupine-free" },
 ];
 
-export function getTagLabel(tag: string): string {
-  return tag.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+const OPTION_LABELS = new Map<string, string>(
+  FILTER_DATA.flatMap((section) =>
+    section.options.map(
+      (option) => [`${section.key}:${option.value}`, option.label] as const,
+    ),
+  ),
+);
+
+/** Human label for a filter value, e.g. `("health", "dash") -> "DASH"`. */
+export function getFilterLabel(key: FilterKey, value: string): string {
+  return (
+    OPTION_LABELS.get(`${key}:${value}`) ??
+    value.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 }

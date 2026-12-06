@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useCallback, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useCallback,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 type Theme = "light" | "dark";
 
@@ -15,7 +22,9 @@ function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "light";
   const stored = sessionStorage.getItem("theme");
   if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
 }
 
 function getServerSnapshot(): Theme {
@@ -45,11 +54,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const theme = useSyncExternalStore(subscribe, getInitialTheme, getServerSnapshot);
+  const theme = useSyncExternalStore(
+    subscribe,
+    getInitialTheme,
+    getServerSnapshot,
+  );
   const isHydrated = useSyncExternalStore(
     subscribeNoop,
     getHydratedSnapshot,
-    getServerHydratedSnapshot
+    getServerHydratedSnapshot,
   );
 
   useEffect(() => {

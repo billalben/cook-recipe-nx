@@ -10,7 +10,11 @@ interface ErrorStateProps {
   compact?: boolean;
 }
 
-export function ErrorState({ message, onRetry, compact = false }: ErrorStateProps) {
+export function ErrorState({
+  message,
+  onRetry,
+  compact = false,
+}: ErrorStateProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -26,15 +30,15 @@ export function ErrorState({ message, onRetry, compact = false }: ErrorStateProp
     <div
       role="alert"
       className={`flex flex-col items-center text-center ${
-        compact ? "py-8 gap-3" : "py-16 gap-4"
+        compact ? "gap-3 py-8" : "gap-4 py-16"
       }`}
     >
       <div
-        className={`rounded-full bg-primary-container text-on-primary-container flex items-center justify-center ${
-          compact ? "w-11 h-11" : "w-14 h-14"
+        className={`flex items-center justify-center rounded-full bg-primary-container text-on-primary-container ${
+          compact ? "h-11 w-11" : "h-14 w-14"
         }`}
       >
-        <UtensilsCrossed className={compact ? "w-5 h-5" : "w-6 h-6"} />
+        <UtensilsCrossed className={compact ? "h-5 w-5" : "h-6 w-6"} />
       </div>
 
       <h3
@@ -45,18 +49,16 @@ export function ErrorState({ message, onRetry, compact = false }: ErrorStateProp
         Recipes are taking a break
       </h3>
 
-      <p className="text-sm text-on-surface-variant max-w-sm">
-        {message}
-      </p>
+      <p className="max-w-sm text-sm text-on-surface-variant">{message}</p>
 
       <button
         type="button"
         onClick={handleRetry}
         disabled={isPending}
         aria-busy={isPending}
-        className="mt-1 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+        className="mt-1 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-on-primary transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <RefreshCw className={`w-4 h-4 ${isPending ? "animate-spin" : ""}`} />
+        <RefreshCw className={`h-4 w-4 ${isPending ? "animate-spin" : ""}`} />
         {isPending ? "Retrying…" : "Try again"}
       </button>
     </div>

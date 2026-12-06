@@ -28,11 +28,19 @@ export default function GlobalError({
           color: "#1a1a1a",
         }}
       >
-        <div style={{ textAlign: "center", padding: "2rem", maxWidth: "28rem" }}>
+        <div
+          style={{ textAlign: "center", padding: "2rem", maxWidth: "28rem" }}
+        >
           <h2 style={{ fontSize: "1.25rem", margin: "0 0 0.5rem" }}>
             Something went wrong
           </h2>
-          <p style={{ color: "#4d4d4d", margin: "0 0 1.5rem", fontSize: "0.875rem" }}>
+          <p
+            style={{
+              color: "#4d4d4d",
+              margin: "0 0 1.5rem",
+              fontSize: "0.875rem",
+            }}
+          >
             An unexpected error occurred. Please try again.
           </p>
           <button

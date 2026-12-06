@@ -156,8 +156,16 @@ dialog::backdrop {
 
 .hero-bg {
   background:
-    radial-gradient(ellipse at 30% 20%, rgba(232, 121, 75, 0.35), transparent 55%),
-    radial-gradient(ellipse at 75% 80%, rgba(110, 32, 16, 0.55), transparent 60%),
+    radial-gradient(
+      ellipse at 30% 20%,
+      rgba(232, 121, 75, 0.35),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 75% 80%,
+      rgba(110, 32, 16, 0.55),
+      transparent 60%
+    ),
     linear-gradient(160deg, #6e2010 0%, #a83d1f 45%, #3a140a 100%);
 }
 
@@ -166,8 +174,16 @@ dialog::backdrop {
   inset: -10%;
   pointer-events: none;
   background:
-    radial-gradient(circle at 20% 30%, rgba(255, 170, 110, 0.28), transparent 40%),
-    radial-gradient(circle at 80% 70%, rgba(255, 120, 60, 0.22), transparent 45%);
+    radial-gradient(
+      circle at 20% 30%,
+      rgba(255, 170, 110, 0.28),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(255, 120, 60, 0.22),
+      transparent 45%
+    );
   animation: hero-drift 14s ease-in-out infinite alternate;
 }
 

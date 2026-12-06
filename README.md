@@ -28,15 +28,15 @@ The Edamam credentials live exclusively on the server. Every browser request is 
 
 ## Tech Stack
 
-| Category | Technology |
-| --- | --- |
-| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Components, Route Handlers) |
-| UI | [React 19](https://react.dev) |
-| Language | [TypeScript 5](https://www.typescriptlang.org) (strict mode) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com) (CSS-first `@theme` tokens) |
-| Validation | [Zod v4](https://zod.dev) |
-| Icons | [lucide-react](https://lucide.dev) |
-| Tooling | ESLint 9 (flat config), pnpm |
+| Category   | Technology                                                                       |
+| ---------- | -------------------------------------------------------------------------------- |
+| Framework  | [Next.js 16](https://nextjs.org) (App Router, Server Components, Route Handlers) |
+| UI         | [React 19](https://react.dev)                                                    |
+| Language   | [TypeScript 5](https://www.typescriptlang.org) (strict mode)                     |
+| Styling    | [Tailwind CSS v4](https://tailwindcss.com) (CSS-first `@theme` tokens)           |
+| Validation | [Zod v4](https://zod.dev)                                                        |
+| Icons      | [lucide-react](https://lucide.dev)                                               |
+| Tooling    | ESLint 9 (flat config), Prettier, pnpm                                           |
 
 ## Architecture
 
@@ -59,15 +59,21 @@ app/
   layout.tsx                    # Root layout: fonts, theme, header, snackbar
   page.tsx                      # Home page
   globals.css                   # Tailwind theme tokens, dark mode, animations
-components/                     # UI: header, hero, tabs, carousels, filter bar, cards, etc.
-hooks/                          # useSavedRecipes, useInfiniteScroll
+components/
+  layout/                       # Header, footer, theme provider
+  ui/                           # Generic primitives: accordion, carousel, error state, snackbar
+features/
+  home/                         # Home sections: hero search, meal tabs, cuisine sliders, health tags
+  recipes/                      # Recipe cards and grids, infinite scroll hook, browser API client
+  filters/                      # Filter definitions, validation/sanitisation, filter sidebar
+  saved/                        # Saved-recipes store (localStorage), hooks, save button
 lib/
-  api.ts                        # Edamam URL builder
-  edamam.ts                     # Fetch layer, error mapping, cache headers
+  env.ts                        # Zod-validated server environment (server-only)
+  edamam.ts                     # Edamam fetch layer, URL builder, error mapping, cache headers (server-only)
+  api-response.ts               # Shared JSON error responses for route handlers (server-only)
   schemas.ts                    # Zod schemas and inferred types
-  filter-data.ts                # Filter definitions and constants
-  filter-validation.ts          # Input sanitisation and allowlisting
-  types.ts / utils.ts           # Shared types and helpers
+  notify.ts                     # Snackbar notification bus
+  types.ts / utils.ts / site.ts # Shared types and helpers
 ```
 
 ## Getting Started
@@ -98,25 +104,29 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Create a `.env` file in the project root. Free credentials are available from the [Edamam Developer Portal](https://developer.edamam.com/).
 
-| Variable | Description |
-| --- | --- |
-| `EDAMAM_APP_ID` | Your Edamam application ID |
-| `EDAMAM_APP_KEY` | Your Edamam application key |
+| Variable          | Description                                                              |
+| ----------------- | ------------------------------------------------------------------------ |
+| `EDAMAM_APP_ID`   | Your Edamam application ID                                               |
+| `EDAMAM_APP_KEY`  | Your Edamam application key                                              |
 | `EDAMAM_BASE_URL` | Edamam Recipe API base URL, e.g. `https://api.edamam.com/api/recipes/v2` |
 
 ## Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the development server |
-| `pnpm build` | Create a production build |
-| `pnpm start` | Run the production build |
-| `pnpm lint` | Run ESLint |
+| Command             | Description                                 |
+| ------------------- | ------------------------------------------- |
+| `pnpm dev`          | Start the development server                |
+| `pnpm build`        | Create a production build                   |
+| `pnpm start`        | Run the production build                    |
+| `pnpm lint`         | Run ESLint                                  |
+| `pnpm lint:fix`     | Run ESLint with auto-fix                    |
+| `pnpm typecheck`    | Generate route types and run `tsc --noEmit` |
+| `pnpm format`       | Format the codebase with Prettier           |
+| `pnpm format:check` | Check formatting (for CI)                   |
 
 ## Technical Highlights
 
 - **Credential isolation** — Edamam keys are server-only; all client traffic goes through Route Handlers. Pagination URLs are rewritten to strip credentials before reaching the browser.
-- **End-to-end input sanitisation** — `lib/filter-validation.ts` allowlists every filter value, caps query length, enforces single-select semantics for radio filters, validates recipe IDs, and bounds pagination tokens and request field lists.
+- **End-to-end input sanitisation** — `features/filters/filter-validation.ts` allowlists every filter value, caps query length, enforces single-select semantics for radio filters, validates recipe IDs, and bounds pagination tokens and request field lists.
 - **Resilient upstream parsing** — Zod `safeParse` with `.loose()` objects and `.catch()` defaults tolerates Edamam schema drift, while malformed hits are silently dropped instead of breaking a page.
 - **Two-layer caching** — `fetch` uses Next.js `revalidate` with a cache tag, and responses set `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800`.
 - **Client-side pagination** — infinite scroll via `IntersectionObserver` with request de-duplication, merge-time deduping by recipe URI, and per-section retry handling.

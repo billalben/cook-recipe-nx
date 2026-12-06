@@ -1,6 +1,6 @@
 export function SkeletonCard() {
   return (
-    <div className="bg-surface rounded-xl overflow-hidden border border-outline">
+    <div className="overflow-hidden rounded-xl border border-outline bg-surface">
       <div className="skeleton skeleton-card-banner" />
       <div className="p-3">
         <div className="skeleton skeleton-card-title" />

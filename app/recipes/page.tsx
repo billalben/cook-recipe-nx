@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { DEFAULT_MEAL_TYPES, FILTER_KEYS } from "@/lib/filter-data";
-import { sanitizeRecipeSearchParams } from "@/lib/filter-validation";
+import { sanitizeRecipeSearchParams } from "@/features/filters/filter-validation";
 import { RecipesPageContent } from "./recipes-content";
+import { SkeletonGrid } from "@/features/recipes/components/recipe-grid";
 
 export const metadata: Metadata = {
   title: "Recipes — Cook.io",
@@ -14,11 +14,9 @@ export const metadata: Metadata = {
   },
 };
 
-interface RecipesPageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-export default async function RecipesPage({ searchParams }: RecipesPageProps) {
+export default async function RecipesPage({
+  searchParams,
+}: PageProps<"/recipes">) {
   const raw = await searchParams;
 
   const input = new URLSearchParams();
@@ -32,18 +30,12 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
   }
 
   const { params: sanitized, changed } = sanitizeRecipeSearchParams(input);
-  const hasFilter = FILTER_KEYS.some((key) => sanitized.has(key));
 
-  if (changed && hasFilter) {
-    redirect(`/recipes?${sanitized.toString()}`);
-  }
-
-  if (!hasFilter) {
-    const defaults = new URLSearchParams();
-    for (const mealType of DEFAULT_MEAL_TYPES) {
-      defaults.append("mealType", mealType);
-    }
-    redirect(`/recipes?${defaults.toString()}`);
+  // Canonicalize invalid or duplicate params. With no filters the URL stays
+  // `/recipes`; the grid then queries all meal types behind the scenes.
+  if (changed) {
+    const query = sanitized.toString();
+    redirect(query ? `/recipes?${query}` : "/recipes");
   }
 
   return (
@@ -56,25 +48,12 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
 function RecipesSkeleton() {
   return (
     <div className="flex flex-col md:flex-row">
-      <div className="w-full md:w-[300px] lg:w-[340px] shrink-0 md:border-r md:border-outline md:min-h-[calc(100vh-var(--header-height))]" />
+      <div className="w-full shrink-0 md:min-h-[calc(100vh-var(--header-height))] md:w-[300px] md:border-r md:border-outline lg:w-[340px]" />
       <div className="flex-1 p-4">
-        <h2 className="font-display text-xl md:text-2xl text-on-surface mb-6">
+        <h2 className="mb-6 font-display text-xl text-on-surface md:text-2xl">
           All Recipes
         </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-xl border border-outline"
-            >
-              <div className="skeleton skeleton-card-banner" />
-              <div className="p-3">
-                <div className="skeleton skeleton-card-title" />
-                <div className="skeleton skeleton-card-text" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <SkeletonGrid count={12} />
       </div>
     </div>
   );

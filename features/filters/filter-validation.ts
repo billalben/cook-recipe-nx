@@ -1,27 +1,25 @@
-import { FILTER_DATA } from "@/lib/filter-data";
+import {
+  DEFAULT_MEAL_TYPES,
+  FILTER_DATA,
+  FILTER_KEYS,
+  MEAL_TYPE_VALUES,
+  type MealType,
+} from "@/features/filters/filter-data";
 
 const ALLOWED_VALUES = new Map<string, Set<string>>(
   FILTER_DATA.map((section) => [
     section.key,
     new Set(section.options.map((option) => option.value)),
-  ])
+  ]),
 );
 
-const RADIO_KEYS = new Set(
+const RADIO_KEYS = new Set<string>(
   FILTER_DATA.filter((section) => section.type === "radio").map(
-    (section) => section.key
-  )
+    (section) => section.key,
+  ),
 );
 
 export const MAX_QUERY_LENGTH = 100;
-
-export const MEAL_TABS = [
-  "breakfast",
-  "lunch",
-  "dinner",
-  "snack",
-  "teatime",
-] as const;
 
 export interface SanitizeResult {
   params: URLSearchParams;
@@ -34,7 +32,7 @@ export function isRadioFilterKey(key: string): boolean {
 
 export function normalizeFilterValue(
   key: string,
-  value: string
+  value: string,
 ): string | null {
   const allowed = ALLOWED_VALUES.get(key);
   if (!allowed) return null;
@@ -44,10 +42,12 @@ export function normalizeFilterValue(
   return allowed.has(normalized) ? normalized : null;
 }
 
-export function normalizeMealType(value: string | null | undefined): string | null {
+export function normalizeMealType(
+  value: string | null | undefined,
+): MealType | null {
   if (!value) return null;
   const lower = value.toLowerCase();
-  return (MEAL_TABS as readonly string[]).includes(lower) ? lower : null;
+  return MEAL_TYPE_VALUES.find((meal) => meal === lower) ?? null;
 }
 
 export function isValidRecipeId(id: string): boolean {
@@ -72,7 +72,9 @@ function isValidContinuation(value: string): boolean {
   );
 }
 
-export function sanitizeRecipeSearchParams(input: URLSearchParams): SanitizeResult {
+export function sanitizeRecipeSearchParams(
+  input: URLSearchParams,
+): SanitizeResult {
   const output = new URLSearchParams();
   const seen = new Map<string, Set<string>>();
   const entries = [...input.entries()];
@@ -122,7 +124,9 @@ export function sanitizeRecipeSearchParams(input: URLSearchParams): SanitizeResu
   return { params: output, changed };
 }
 
-export function sanitizeApiSearchParams(input: URLSearchParams): URLSearchParams {
+export function sanitizeApiSearchParams(
+  input: URLSearchParams,
+): URLSearchParams {
   const { params: validated } = sanitizeRecipeSearchParams(input);
   const output = new URLSearchParams(validated);
 
@@ -146,4 +150,20 @@ export function sanitizeApiSearchParams(input: URLSearchParams): URLSearchParams
 
   output.set("type", "public");
   return output;
+}
+
+/** True when the params contain at least one recipe filter or a search query. */
+export function hasActiveFilter(params: URLSearchParams): boolean {
+  return FILTER_KEYS.some((key) => params.has(key));
+}
+
+/**
+ * Query sent to the API when the user has no filters selected (Edamam needs
+ * at least one). Never written to the URL or shown as selected in the UI.
+ */
+export function defaultFilterParams(): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const mealType of DEFAULT_MEAL_TYPES)
+    params.append("mealType", mealType);
+  return params;
 }

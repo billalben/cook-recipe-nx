@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Header } from "@/components/header";
-import { Snackbar } from "@/components/snackbar";
+import { ThemeProvider } from "@/components/layout/theme-provider";
+import { Header } from "@/components/layout/header";
+import { Snackbar } from "@/components/ui/snackbar";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -63,7 +63,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-surface text-on-surface font-sans antialiased">
+      <body className="flex min-h-screen flex-col bg-surface font-sans text-on-surface antialiased">
         <ThemeProvider>
           <Header />
           <main className="flex-1 pt-(--header-height) pb-(--mobile-nav-height) md:pb-0">

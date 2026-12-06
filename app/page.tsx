@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { HeroSearch } from "@/components/hero-search";
-import { MealTabs } from "@/components/meal-tabs";
-import { CuisineSliders } from "@/components/cuisine-slider";
-import { HealthTags } from "@/components/health-tags";
-import { SkeletonCard } from "@/components/skeleton-card";
-import { Footer } from "@/components/footer";
+import { HeroSearch } from "@/features/home/components/hero-search";
+import { MealTabs } from "@/features/home/components/meal-tabs";
+import { CuisineSliders } from "@/features/home/components/cuisine-slider";
+import { HealthTags } from "@/features/home/components/health-tags";
+import { Footer } from "@/components/layout/footer";
+import { SkeletonGrid } from "@/features/recipes/components/recipe-grid";
 
 export default function HomePage() {
   return (
@@ -24,7 +24,7 @@ function MealTabsSkeleton() {
   return (
     <section className="py-8">
       <div className="mx-auto max-w-7xl px-4">
-        <div className="flex gap-2 overflow-x-auto pb-3 mb-6">
+        <div className="mb-6 flex gap-2 overflow-x-auto pb-3">
           {Array.from({ length: 5 }).map((_, i) => (
             <div
               key={i}
@@ -32,11 +32,7 @@ function MealTabsSkeleton() {
             />
           ))}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
-        </div>
+        <SkeletonGrid count={12} variant="wide" />
       </div>
     </section>
   );

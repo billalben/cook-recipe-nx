@@ -2,12 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { RecipeCard } from "@/components/recipe-card";
-import { SkeletonCard } from "@/components/skeleton-card";
-import { ErrorState } from "@/components/error-state";
-import { Carousel } from "@/components/carousel";
+import { RecipeCard } from "@/features/recipes/components/recipe-card";
+import { toCardRecipe } from "@/lib/utils";
+import { SkeletonCard } from "@/features/recipes/components/skeleton-card";
+import { ErrorState } from "@/components/ui/error-state";
+import { Carousel } from "@/components/ui/carousel";
 import { ChevronRight } from "lucide-react";
-import { CARD_FIELDS, type EdamamResponse } from "@/lib/types";
+import {
+  fetchRecipeCards,
+  getErrorMessage,
+} from "@/features/recipes/api-client";
+import type { EdamamResponse } from "@/lib/types";
 
 const CUISINES = [
   { label: "Asian", type: "asian" },
@@ -21,46 +26,32 @@ export function CuisineSliders() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     async function load() {
       setLoading(true);
       setError(null);
 
       const settled = await Promise.allSettled(
-        CUISINES.map(async (cuisine) => {
-          const params = new URLSearchParams({
-            type: "public",
-            cuisineType: cuisine.type,
-          });
-          for (const field of CARD_FIELDS) {
-            params.append("field", field);
-          }
-          const res = await fetch(`/api/recipes?${params.toString()}`);
-          if (!res.ok) {
-            const body = await res.json().catch(() => null);
-            throw new Error(
-              body?.message ||
-                body?.errors?.[0]?.error ||
-                body?.error ||
-                `Request failed (${res.status})`
-            );
-          }
-          return (await res.json()) as EdamamResponse;
-        })
+        CUISINES.map((cuisine) =>
+          fetchRecipeCards({ cuisineType: cuisine.type }, { signal }),
+        ),
       );
-
-      if (cancelled) return;
+      if (signal.aborted) return;
 
       const results: Record<string, EdamamResponse | null> = {};
       let firstError: string | null = null;
       settled.forEach((outcome, i) => {
-        const label = CUISINES[i].label;
+        const { label } = CUISINES[i];
         if (outcome.status === "fulfilled") {
           results[label] = outcome.value;
         } else {
           results[label] = null;
-          firstError ??= (outcome.reason as Error)?.message || "Failed to load recipes";
+          firstError ??= getErrorMessage(
+            outcome.reason,
+            "Failed to load recipes",
+          );
         }
       });
 
@@ -70,17 +61,17 @@ export function CuisineSliders() {
     }
 
     load();
-    return () => { cancelled = true; };
+    return () => controller.abort();
   }, [reloadKey]);
 
   const handleRetry = () => setReloadKey((key) => key + 1);
 
   return (
-    <section className="py-8 space-y-10">
+    <section className="space-y-10 py-8">
       {CUISINES.map((cuisine) => (
         <div key={cuisine.label}>
-          <div className="mx-auto max-w-7xl px-4 mb-4">
-            <h2 className="font-display text-xl md:text-2xl text-on-surface">
+          <div className="mx-auto mb-4 max-w-7xl px-4">
+            <h2 className="font-display text-xl text-on-surface md:text-2xl">
               Latest {cuisine.label} Recipes
             </h2>
           </div>
@@ -89,7 +80,10 @@ export function CuisineSliders() {
             {loading ? (
               <div className="flex gap-4 overflow-x-auto pb-4">
                 {Array.from({ length: 10 }).map((_, i) => (
-                  <div key={i} className="min-w-[180px] max-w-[200px] flex-shrink-0">
+                  <div
+                    key={i}
+                    className="max-w-[200px] min-w-[180px] flex-shrink-0"
+                  >
                     <SkeletonCard />
                   </div>
                 ))}
@@ -102,28 +96,23 @@ export function CuisineSliders() {
                   <div
                     key={hit.recipe.uri}
                     data-carousel-item
-                    className="min-w-[180px] max-w-[200px] flex-shrink-0"
+                    className="max-w-[200px] min-w-[180px] flex-shrink-0"
                   >
-                    <RecipeCard
-                      title={hit.recipe.label}
-                      image={hit.recipe.image}
-                      cookingTime={hit.recipe.totalTime}
-                      uri={hit.recipe.uri}
-                    />
+                    <RecipeCard recipe={toCardRecipe(hit.recipe)} />
                   </div>
                 ))}
                 <div
                   data-carousel-item
-                  className="min-w-[180px] max-w-[200px] flex-shrink-0"
+                  className="max-w-[200px] min-w-[180px] flex-shrink-0"
                 >
                   <Link
                     href={`/recipes?cuisineType=${cuisine.type}`}
-                    className="h-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-outline hover:border-primary transition-colors p-6 gap-2"
+                    className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-outline p-6 transition-colors hover:border-primary"
                   >
                     <span className="text-sm font-medium text-on-surface">
                       Show More
                     </span>
-                    <ChevronRight className="w-5 h-5 text-on-surface-variant" />
+                    <ChevronRight className="h-5 w-5 text-on-surface-variant" />
                   </Link>
                 </div>
               </Carousel>

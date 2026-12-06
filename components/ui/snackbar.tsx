@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { subscribeSnackbar } from "@/lib/notify";
 
 interface SnackbarMessage {
   id: number;
@@ -12,16 +13,17 @@ let nextId = 0;
 
 export function Snackbar() {
   const [messages, setMessages] = useState<SnackbarMessage[]>([]);
-  const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+  const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(
+    new Map(),
+  );
 
-  const addMessage = useCallback((e: Event) => {
-    const text = (e as CustomEvent<string>).detail;
+  const addMessage = useCallback((text: string) => {
     const id = nextId++;
     setMessages((prev) => [...prev, { id, text, state: "in" }]);
 
     const timer = setTimeout(() => {
       setMessages((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, state: "out" } : m))
+        prev.map((m) => (m.id === id ? { ...m, state: "out" } : m)),
       );
 
       const removeTimer = setTimeout(() => {
@@ -35,10 +37,10 @@ export function Snackbar() {
   }, []);
 
   useEffect(() => {
-    window.addEventListener("snackbar", addMessage);
+    const unsubscribe = subscribeSnackbar(addMessage);
     const timers = timersRef.current;
     return () => {
-      window.removeEventListener("snackbar", addMessage);
+      unsubscribe();
       for (const timer of timers.values()) {
         clearTimeout(timer);
       }
@@ -51,12 +53,12 @@ export function Snackbar() {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-[calc(var(--mobile-nav-height)+16px)] md:bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center"
+      className="fixed bottom-[calc(var(--mobile-nav-height)+16px)] left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6"
     >
       {messages.map((msg) => (
         <div
           key={msg.id}
-          className={`px-4 py-2.5 rounded-lg bg-on-surface text-surface text-sm font-medium shadow-lg ${
+          className={`rounded-lg bg-on-surface px-4 py-2.5 text-sm font-medium text-surface shadow-lg ${
             msg.state === "in" ? "animate-snackbar-in" : "animate-snackbar-out"
           }`}
         >
