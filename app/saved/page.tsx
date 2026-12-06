@@ -25,7 +25,13 @@ export default function SavedRecipesPage() {
       ) : (
         <RecipeGrid variant="wide">
           {savedRecipes.map((recipe, i) => (
-            <RecipeCard key={recipe.id} recipe={recipe} index={i} />
+            <RecipeCard
+              key={recipe.id}
+              // The stored image URL is a signed link that expires an hour
+              // after saving; resolve a fresh one through the API instead.
+              recipe={{ ...recipe, image: `/api/recipes/${recipe.id}/image` }}
+              index={i}
+            />
           ))}
         </RecipeGrid>
       )}
